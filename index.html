@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<!--
+  Portfolio de Mathéo Beauval — BUT Réseaux & Télécommunications
+  Basé sur le modèle "portfolio-html" de CommunityPro (licence MIT, voir le fichier LICENSE),
+  structure conservée, contenu et design adaptés.
+-->
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <!-- Titre de l'onglet + description pour Google -->
+    <title>Mathéo Beauval — Portfolio Réseaux & Télécoms</title>
+    <meta name="description" content="Portfolio de Mathéo Beauval, étudiant en BUT Réseaux & Télécommunications : projets, fiches TP, compétences." />
+
+    <!-- Aperçu quand on partage le lien (LinkedIn, Discord…) -->
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Mathéo Beauval — Portfolio Réseaux & Télécoms" />
+    <meta property="og:description" content="Étudiant en BUT R&T : réseaux, systèmes, scripts d'automatisation." />
+
+    <!-- Icône de l'onglet : un petit logo dessiné directement en SVG -->
+    <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
+
+    <!-- Applique le thème (clair/sombre) AVANT l'affichage, pour éviter un flash blanc -->
+    <script>
+      (function () {
+        var saved = localStorage.getItem("theme");
+        var dark = saved ? saved === "dark" : window.matchMedia("(prefers-color-scheme: dark)").matches;
+        document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
+      })();
+    </script>
+
+    <!-- Font Awesome : la bibliothèque d'icônes (serveur, réseau, GitHub…) -->
+    <link
+      rel="stylesheet"
+      href="https://use.fontawesome.com/releases/v5.15.4/css/all.css"
+      integrity="sha384-DyZ88mC6Up2uqS4h/KRgHuoeGwBcD4Ng9SiP4dIRy0EXTlnuz47vAwmeGwVChigm"
+      crossorigin="anonymous"
+    />
+    <!-- Les deux feuilles de style du modèle -->
+    <link rel="stylesheet" href="css/style.css" />
+    <link rel="stylesheet" href="css/utilities.css" />
+  </head>
+
+  <body>
+    <a class="skip" href="#main">Aller au contenu</a>
+    <!-- ============ EN-TÊTE : menu + accueil ============ -->
+    <header id="hero">
+      <!-- Barre de navigation fixée en haut -->
+      <nav class="navbar">
+        <div class="container">
+          <!-- Logo texte (remplace l'image du modèle) -->
+          <a id="logo" aria-label="Accueil" href="#hero"><span class="logo-mark" aria-hidden="true">MB</span><span class="logo-name">Math&eacute;o Beauval</span></a>
+
+          <!-- Liens du menu (deviennent un menu déroulant sur téléphone) -->
+          <ul class="nav-menu">
+            <li><a class="nav-link" href="#competences">Compétences</a></li>
+            <li><a class="nav-link" href="#projects">Projets</a></li>
+            <li><a class="nav-link" href="#tp">Fiches TP</a></li>
+            <li><a class="nav-link" href="#parcours">Parcours</a></li>
+            <li><a class="nav-link" href="#contact">Contact</a></li>
+            <li>
+              <a class="nav-link btn btn-primary" href="assets/cv.pdf" target="_blank">
+                CV <i class="fas fa-arrow-right" aria-hidden="true"></i>
+              </a>
+            </li>
+            <!-- Interrupteur clair / sombre (lune / soleil) -->
+            <li class="theme-switch">
+              <input type="checkbox" id="switch" aria-label="Activer le mode sombre" />
+              <label class="toggle-icons" for="switch">
+                <img class="moon" src="assets/moon.svg" alt="" />
+                <img class="sun" src="assets/sun.svg" alt="" />
+              </label>
+            </li>
+          </ul>
+
+          <!-- Bouton "hamburger" (3 barres) visible seulement sur téléphone -->
+          <button class="hamburger" aria-label="Ouvrir le menu">
+            <span class="bar"></span>
+            <span class="bar"></span>
+            <span class="bar"></span>
+          </button>
+        </div>
+      </nav>
+
+      <!-- Aurore animée : 3 taches de lumière floues en fond (voir #hero et .aurora dans style.css) -->
+      <div class="aurora" aria-hidden="true"><span></span><span></span><span></span></div>
+      <!-- Ondes de signal : sinusoïdes dorées dessinées par js/script.js -->
+      <canvas class="waves" aria-hidden="true"></canvas>
+
+      <!-- Bloc d'accueil : ce que le recruteur voit en premier -->
+      <section class="header-container container" data-enter>
+        <div class="hero-text">
+          <h1>Mathéo Beauval</h1>
+          <h2>Étudiant en Réseaux &amp; Télécoms.<br /><span>Je configure, je teste, je documente.</span></h2>
+          <p class="hero-lead">
+            BUT R&amp;T à l'IUT de La Réunion. Réseaux locaux, services Linux, sécurité et
+            scripts d'automatisation. 13 fiches TP documentées, et je cherche un stage.
+          </p>
+          <div class="hero-actions">
+            <a href="#projects" class="btn btn-primary">Voir mes projets <i class="fas fa-arrow-right" aria-hidden="true"></i></a>
+            <a href="#contact" class="btn btn-secondary">Me contacter</a>
+          </div>
+        </div>
+
+        <!-- Carte "En bref" : les chiffres clés du portfolio -->
+        <aside class="glance">
+          <h3>En bref</h3>
+          <ul>
+            <li><strong>4</strong><span>SAÉ réalisées</span></li>
+            <li><strong>13</strong><span>fiches TP documentées</span></li>
+            <li><strong>3</strong><span>compétences du BUT</span></li>
+            <li><strong>1ʳᵉ</strong><span>année de BUT R&amp;T</span></li>
+          </ul>
+          <p class="status">Recherche un stage</p>
+        </aside>
+      </section>
+    </header>
+
+    <main id="main">
+      <!-- ============ COMPÉTENCES ============ -->
+      <section id="competences" class="container section">
+        <div class="content-text">
+          <h2>Compétences</h2>
+          <p>Les trois compétences du BUT R&amp;T que je développe.</p>
+        </div>
+        <div class="skills">
+          <div class="skill-card">
+            <i class="fas fa-server" aria-hidden="true"></i>
+            <h3>Administrer</h3>
+            <p>Configurer les équipements, l'adressage IP et les services réseau (DHCP, DNS, web).</p>
+            <ul class="tools" aria-label="Outils">
+              <li><img src="assets/icons/cisco.svg" alt="" width="40" height="34" />Cisco</li>
+              <li><img src="assets/icons/debian.svg" alt="" width="32" height="40" />Debian</li>
+              <li><img src="assets/icons/proxmox.svg" alt="" width="40" height="35" />Proxmox</li>
+            </ul>
+          </div>
+          <div class="skill-card">
+            <i class="fas fa-network-wired" aria-hidden="true"></i>
+            <h3>Connecter</h3>
+            <p>Mettre en œuvre les transmissions, les supports et les mesures télécoms.</p>
+            <ul class="tools" aria-label="Outils">
+              <li><img src="assets/icons/wireshark.svg" alt="" width="40" height="40" />Wireshark</li>
+            </ul>
+          </div>
+          <div class="skill-card">
+            <i class="fas fa-code" aria-hidden="true"></i>
+            <h3>Programmer</h3>
+            <p>Créer des scripts Python et Bash pour automatiser les tâches réseau, et des programmes en C.</p>
+            <ul class="tools" aria-label="Outils">
+              <li><img src="assets/icons/bash-icon.svg" alt="" width="35" height="40" />Bash</li>
+              <li><img src="assets/icons/python.svg" alt="" width="40" height="40" />Python</li>
+              <li><img src="assets/icons/c.svg" alt="" width="36" height="40" />C</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ PROJETS (la grille de cartes du modèle) ============ -->
+      <section id="projects" class="project-container container section">
+        <div class="content-text">
+          <h2>Projets</h2>
+          <p>Mes SAÉ (situations d'apprentissage et d'évaluation) : des projets complets, souvent en équipe.</p>
+        </div>
+
+        <article class="project">
+          <!-- Pour ajouter un projet, copie un bloc <div class="card">…</div> -->
+          <div class="card">
+            <div class="card-visual"><i class="fas fa-user-shield" aria-hidden="true"></i></div>
+            <div class="project-info">
+              <div class="project-bio">
+                <h3>SAÉ 1.01 — Cybersécurité</h3>
+                <p>Attaques sur les mots de passe, puis un catalogue de 6 cartes de sensibilisation conçu en équipe.</p>
+                <div class="tags"><span>Sécurité</span><span>Force brute</span><span>Sensibilisation</span></div>
+              </div>
+              <div class="project-link">
+                <a href="fiches/sae101-cybersecurite.html" class="card-link" aria-label="Lire la fiche"><i class="fas fa-file-alt" aria-hidden="true"></i></a>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-visual"><i class="fab fa-raspberry-pi" aria-hidden="true"></i></div>
+            <div class="project-info">
+              <div class="project-bio">
+                <h3>SAÉ 1.02 — Raspberry Pi et DHCP</h3>
+                <p>Préparation sécurisée d'une Raspberry Pi et observation d'un échange DHCP avec Wireshark.</p>
+                <div class="tags"><span>Linux</span><span>DHCP</span><span>SSH</span></div>
+              </div>
+              <div class="project-link">
+                <a href="fiches/sae102-raspberry-dhcp.html" class="card-link" aria-label="Lire la fiche"><i class="fas fa-file-alt" aria-hidden="true"></i></a>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-visual"><i class="fas fa-wifi" aria-hidden="true"></i></div>
+            <div class="project-info">
+              <div class="project-bio">
+                <h3>SAÉ 1.03 — Cartographie WiFi</h3>
+                <p>Mesures de couverture sur le campus, conversions dBm / mW et estimation par interpolation.</p>
+                <div class="tags"><span>WiFi</span><span>NetSpot</span><span>Mesures</span></div>
+              </div>
+              <div class="project-link">
+                <a href="fiches/sae103-wifi.html" class="card-link" aria-label="Lire la fiche"><i class="fas fa-file-alt" aria-hidden="true"></i></a>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-visual"><i class="fas fa-code" aria-hidden="true"></i></div>
+            <div class="project-info">
+              <div class="project-bio">
+                <h3>SAÉ 1.05 — Bataille navale en C</h3>
+                <p>Moteur de jeu en C : structures, pointeurs, grilles 2D et compilation avec CMake.</p>
+                <div class="tags"><span>C</span><span>CMake</span><span>Algorithmique</span></div>
+              </div>
+              <div class="project-link">
+                <a href="fiches/sae105-bataille-navale.html" class="card-link" aria-label="Lire la fiche"><i class="fas fa-file-alt" aria-hidden="true"></i></a>
+              </div>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <!-- ============ FICHES TP ============ -->
+      <section id="tp" class="container section">
+        <div class="content-text">
+          <h2>Fiches TP</h2>
+          <p>Mes travaux pratiques documentés : objectif, mise en œuvre, preuves et analyse. Chaque fiche donne accès au compte rendu complet en PDF.</p>
+        </div>
+        <!-- Fiches rangées par ressource (module). Pour ajouter une fiche : copier un <li> dans le bon groupe.
+             Modèle vierge pour une nouvelle fiche : fiches/modele-tp.html — PDF des comptes rendus : assets/cr/ -->
+        <div class="tp-groups">
+          <section class="tp-group">
+            <h3><span class="tp-code">R1.01</span> Initiation aux réseaux informatiques</h3>
+            <ul class="tp-list">
+              <li>
+                <a href="fiches/r101-outils-reseau.html">
+                  <span class="tp-tag">Administrer</span>
+                  <span class="tp-title">Découverte des premiers outils réseau</span>
+                  <span class="tp-date">TP1 · nov. 2026</span>
+                  <span class="tp-pdf">PDF</span>
+                  <i class="fas fa-arrow-right" aria-hidden="true"></i>
+                </a>
+              </li>
+            </ul>
+          </section>
+
+          <section class="tp-group">
+            <h3><span class="tp-code">R1.02</span> Principes et architecture des réseaux</h3>
+            <ul class="tp-list">
+              <li>
+                <a href="fiches/r102-analyse-protocoles.html">
+                  <span class="tp-tag">Connecter</span>
+                  <span class="tp-title">Analyse de protocoles : ARP, ICMP, TCP, UDP</span>
+                  <span class="tp-date">TP1 à TP3 · oct. 2026</span>
+                  <span class="tp-pdf">PDF</span>
+                  <i class="fas fa-arrow-right" aria-hidden="true"></i>
+                </a>
+              </li>
+              <li>
+                <a href="fiches/r102-arp-spoofing.html">
+                  <span class="tp-tag">Sécurité</span>
+                  <span class="tp-title">ARP Spoofing : attaque de l'homme du milieu</span>
+                  <span class="tp-date">TP4 · nov. 2026</span>
+                  <span class="tp-pdf">PDF</span>
+                  <i class="fas fa-arrow-right" aria-hidden="true"></i>
+                </a>
+              </li>
+            </ul>
+          </section>
+
+          <section class="tp-group">
+            <h3><span class="tp-code">R1.03</span> Réseaux locaux et équipements actifs</h3>
+            <ul class="tp-list">
+              <li>
+                <a href="fiches/r103-commutateurs-vlan.html">
+                  <span class="tp-tag">Administrer</span>
+                  <span class="tp-title">Commutateurs Cisco : sécurisation et VLAN</span>
+                  <span class="tp-date">TP1 et TP2 · nov. 2026</span>
+                  <span class="tp-pdf">PDF</span>
+                  <i class="fas fa-arrow-right" aria-hidden="true"></i>
+                </a>
+              </li>
+              <li>
+                <a href="fiches/r103-routage-intervlan.html">
+                  <span class="tp-tag">Administrer</span>
+                  <span class="tp-title">Routage inter-VLAN : trois méthodes</span>
+                  <span class="tp-date">TP3 · déc. 2026</span>
+                  <span class="tp-pdf">PDF</span>
+                  <i class="fas fa-arrow-right" aria-hidden="true"></i>
+                </a>
+              </li>
+              <li>
+                <a href="fiches/r103-spanning-tree.html">
+                  <span class="tp-tag">Administrer</span>
+                  <span class="tp-title">Redondance et Spanning Tree (STP)</span>
+                  <span class="tp-date">TP4 · déc. 2026</span>
+                  <span class="tp-pdf">PDF</span>
+                  <i class="fas fa-arrow-right" aria-hidden="true"></i>
+                </a>
+              </li>
+              <li>
+                <a href="fiches/r103-examen-packet-tracer.html">
+                  <span class="tp-tag">Administrer</span>
+                  <span class="tp-title">Examen TP : infrastructure d'entreprise sous Packet Tracer</span>
+                  <span class="tp-date">Examen · déc. 2026</span>
+                  <span class="tp-pdf">PDF</span>
+                  <i class="fas fa-arrow-right" aria-hidden="true"></i>
+                </a>
+              </li>
+            </ul>
+          </section>
+
+          <section class="tp-group">
+            <h3><span class="tp-code">R1.05</span> Supports de transmission pour les réseaux</h3>
+            <ul class="tp-list">
+              <li>
+                <a href="fiches/r105-paire-torsadee.html">
+                  <span class="tp-tag">Connecter</span>
+                  <span class="tp-title">Mesure de l'atténuation d'une paire torsadée</span>
+                  <span class="tp-date">TP2 · nov. 2026</span>
+                  <span class="tp-pdf">PDF</span>
+                  <i class="fas fa-arrow-right" aria-hidden="true"></i>
+                </a>
+              </li>
+            </ul>
+          </section>
+
+          <section class="tp-group">
+            <h3><span class="tp-code">R1.06</span> Architecture des systèmes numériques</h3>
+            <ul class="tp-list">
+              <li>
+                <a href="fiches/r106-liaison-serie.html">
+                  <span class="tp-tag">Programmer</span>
+                  <span class="tp-title">Liaison série sous Proteus : du caractère à la phrase</span>
+                  <span class="tp-date">TP1 et TP2 · nov. 2026</span>
+                  <span class="tp-pdf">PDF</span>
+                  <i class="fas fa-arrow-right" aria-hidden="true"></i>
+                </a>
+              </li>
+            </ul>
+          </section>
+
+          <section class="tp-group">
+            <h3><span class="tp-code">R1.08</span> Bases des systèmes d'exploitation</h3>
+            <ul class="tp-list">
+              <li>
+                <a href="fiches/r108-scripts-droits.html">
+                  <span class="tp-tag">Programmer</span>
+                  <span class="tp-title">Linux : scripts Bash, droits d'accès et ACL</span>
+                  <span class="tp-date">TD2 à TD4 · nov. 2026</span>
+                  <span class="tp-pdf">PDF</span>
+                  <i class="fas fa-arrow-right" aria-hidden="true"></i>
+                </a>
+              </li>
+              <li>
+                <a href="fiches/r108-debian.html">
+                  <span class="tp-tag">Administrer</span>
+                  <span class="tp-title">Administration Linux (Debian) : fiche de l'évaluation TP</span>
+                  <span class="tp-date">Évaluation · déc. 2026</span>
+                  <span class="tp-pdf">PDF</span>
+                  <i class="fas fa-arrow-right" aria-hidden="true"></i>
+                </a>
+              </li>
+            </ul>
+          </section>
+
+          <section class="tp-group">
+            <h3><span class="tp-code">R1.11</span> Culture, communication et IA</h3>
+            <ul class="tp-list">
+              <li>
+                <a href="fiches/tuto-wsl.html">
+                  <span class="tp-tag">Tutoriel</span>
+                  <span class="tp-title">Installer WSL sur Windows</span>
+                  <span class="tp-date">Guide · nov. 2026</span>
+                  <span class="tp-pdf">PDF</span>
+                  <i class="fas fa-arrow-right" aria-hidden="true"></i>
+                </a>
+              </li>
+            </ul>
+          </section>
+
+          <section class="tp-group">
+            <h3><span class="tp-code">SAÉ 1.04</span> Se présenter sur Internet</h3>
+            <ul class="tp-list">
+              <li>
+                <a href="fiches/sae104-homelab.html">
+                  <span class="tp-tag">Synthèse</span>
+                  <span class="tp-title">Notions de homelab : Docker, Proxmox, NAS, VPN</span>
+                  <span class="tp-date">Synthèse · déc. 2026</span>
+                  <span class="tp-pdf">PDF</span>
+                  <i class="fas fa-arrow-right" aria-hidden="true"></i>
+                </a>
+              </li>
+            </ul>
+          </section>
+        </div>
+      </section>
+
+      <!-- ============ PARCOURS ============ -->
+      <section id="parcours" class="container section">
+        <div class="content-text">
+          <h2>Parcours</h2>
+        </div>
+        <ol class="timeline">
+          <li>
+            <span class="tl-date">2026–2029</span>
+            <h3>BUT Réseaux &amp; Télécommunications</h3>
+            <p>IUT de La Réunion</p>
+          </li>
+          <li>
+            <span class="tl-date">Obtenu en 2026</span>
+            <h3>Baccalauréat STI2D, option SIN, mention assez bien</h3>
+            <p>Lycée polyvalent de Bois d'Olives · Systèmes d'information et numérique</p>
+          </li>
+        </ol>
+      </section>
+
+      <!-- ============ CONTACT ============ -->
+      <section id="contact" class="container section contact">
+        <h2>Contact et stage</h2>
+        <p>Je cherche un stage en réseaux et télécoms. Écrivez-moi, je réponds par e-mail.</p>
+        <a href="mailto:m.beauval@rt-iut.re" class="btn btn-primary">
+          <i class="fas fa-envelope" aria-hidden="true"></i> m.beauval@rt-iut.re
+        </a>
+      </section>
+    </main>
+
+    <!-- ============ PIED DE PAGE ============ -->
+    <footer id="footer">
+      <div class="container">
+        <div class="social">
+          <a href="https://www.linkedin.com/in/beauval-math%C3%A9o-21a531431/" target="_blank" rel="noopener"><img src="assets/linkedin-icon.svg" alt="LinkedIn" /></a>
+          <a href="https://github.com/" target="_blank" rel="noopener"><img src="assets/github-icon.svg" alt="GitHub" /></a>
+        </div>
+        <p>© <span id="datee"></span> Mathéo Beauval</p>
+        <!-- Mention du modèle d'origine (demandée par la licence MIT) -->
+        <p class="credit">Logos des outils : marques de leurs propriétaires. Modèle d'origine : <a href="https://github.com/CommunityPro/portfolio-html" target="_blank" rel="noopener">CommunityPro</a> (MIT)</p>
+      </div>
+    </footer>
+
+    <script src="js/script.js"></script>
+  </body>
+</html>
