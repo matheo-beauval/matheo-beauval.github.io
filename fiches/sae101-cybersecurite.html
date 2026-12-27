@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SAÉ 1.01 : hygiène informatique et cybersécurité — Mathéo Beauval</title>
+    <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg" />
+    <script>
+      (function () {
+        var saved = localStorage.getItem("theme");
+        var dark = saved ? saved === "dark" : window.matchMedia("(prefers-color-scheme: dark)").matches;
+        document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
+      })();
+    </script>
+    <link rel="stylesheet" href="https://use.fontawesome.com/releases/v5.15.4/css/all.css" integrity="sha384-DyZ88mC6Up2uqS4h/KRgHuoeGwBcD4Ng9SiP4dIRy0EXTlnuz47vAwmeGwVChigm" crossorigin="anonymous" />
+    <link rel="stylesheet" href="../css/style.css" />
+    <link rel="stylesheet" href="../css/utilities.css" />
+  </head>
+
+  <body>
+    <nav class="navbar">
+      <div class="container">
+        <a id="logo" aria-label="Accueil" href="../index.html"><span class="logo-mark" aria-hidden="true">MB</span><span class="logo-name">Math&eacute;o Beauval</span></a>
+        <ul class="nav-menu">
+          <li><a class="nav-link" href="../index.html#competences">Compétences</a></li>
+          <li><a class="nav-link" href="../index.html#projects">Projets</a></li>
+          <li><a class="nav-link" href="../index.html#tp">Fiches TP</a></li>
+          <li><a class="nav-link" href="../index.html#parcours">Parcours</a></li>
+          <li><a class="nav-link" href="../index.html#contact">Contact</a></li>
+          <li class="theme-switch">
+            <input type="checkbox" id="switch" aria-label="Activer le mode sombre" />
+            <label class="toggle-icons" for="switch">
+              <img class="moon" src="../assets/moon.svg" alt="" />
+              <img class="sun" src="../assets/sun.svg" alt="" />
+            </label>
+          </li>
+        </ul>
+        <button class="hamburger" aria-label="Ouvrir le menu">
+          <span class="bar"></span><span class="bar"></span><span class="bar"></span>
+        </button>
+      </div>
+    </nav>
+
+    <main>
+      <article class="container fiche">
+        <a class="back" href="../index.html#projects"><i class="fas fa-arrow-left"></i> Tous les projets</a>
+        <h1>SAÉ 1.01 : hygiène informatique et cybersécurité</h1>
+        <p class="lead">Comprendre comment on attaque un mot de passe, puis concevoir en équipe un catalogue de cartes pour sensibiliser le grand public aux vulnérabilités du quotidien.</p>
+
+        <div class="fiche-meta">
+          <div><strong>Type</strong><span>SAÉ — projet</span></div>
+          <div><strong>Date</strong><span>Octobre – novembre 2026</span></div>
+          <div><strong>Compétence</strong><span>Administrer · Sécurité</span></div>
+          <div><strong>Équipe</strong><span>3 étudiants</span></div>
+        </div>
+
+        <div class="cr-files">
+          <p><i class="fas fa-file-pdf"></i><span><strong>Compte rendu complet</strong><small>Un PDF par séance, avec captures et réponses détaillées</small></span></p>
+          <a class="btn btn-primary" href="../assets/cr/CR_SAE101_TP1.pdf" target="_blank" rel="noopener">TP1 <i class="fas fa-download"></i></a>
+        </div>
+        <h2>Partie 1 — Mots de passe : attaques et sécurisation</h2>
+        <ul>
+          <li>Étude des attaques : shoulder surfing, dumpster diving, keylogger, ingénierie sociale, force brute et dictionnaire, avec une contre-mesure pour chacune.</li>
+          <li>Comparaison de testeurs de robustesse. Je me suis appuyé sur les recommandations de l'ANSSI : on ne teste pas ses vrais mots de passe sur n'importe quel site.</li>
+          <li>Cassage d'archives protégées : un mot de passe deviné à partir d'une date de naissance, puis une attaque par force brute sur 5 lettres majuscules.</li>
+        </ul>
+        <pre class="code">5 lettres majuscules : 26^5 = 11 881 376 combinaisons
+→ cassé en quelques secondes par force brute
+→ d'où la règle : 12 à 14 caractères minimum, ou une phrase de passe</pre>
+
+        <h2>Partie 2 — Le catalogue de vulnérabilités</h2>
+        <p>Nous avons créé 6 cartes illustrées qui suivent un personnage fil rouge, Léa, dans des situations du quotidien. Pour chaque carte : une situation, le bon geste à adopter, et l'impact évalué selon les 3 critères de la sécurité.</p>
+        <table>
+          <tr><th>Critère</th><th>Ce qu'il protège</th><th>Exemple d'atteinte</th></tr>
+          <tr><td><strong>D</strong>isponibilité</td><td>Accès aux données quand on en a besoin</td><td>Fichiers chiffrés par un rançongiciel</td></tr>
+          <tr><td><strong>I</strong>ntégrité</td><td>Données exactes, non modifiées</td><td>Faux mail envoyé au nom de quelqu'un</td></tr>
+          <tr><td><strong>C</strong>onfidentialité</td><td>Lecture réservée aux personnes autorisées</td><td>Identifiants volés par phishing</td></tr>
+        </table>
+        <p>Thèmes des cartes : mots de passe faibles (« Long, c'est fort »), ingénierie sociale et phishing, logiciels malveillants (le cheval de Troie), et trois autres risques du quotidien. Chaque impact est noté sur 4 niveaux : faible, moyen, élevé, critique.</p>
+        <!-- Remplace par une image : <img src="../assets/sae101-cartes.png" alt="Planche des 6 cartes de cybersécurité"> -->
+        <div class="placeholder">Planche des 6 cartes de cybersécurité</div>
+
+        <div class="callout">
+          <p><strong>Ce que j'ai appris</strong></p>
+          <p>Mesurer concrètement la faiblesse d'un mot de passe court m'a convaincu mieux qu'un cours. Avec le catalogue, j'ai appris à vulgariser un sujet technique pour un public non spécialiste et à travailler en équipe sur un livrable commun.</p>
+        </div>
+      </article>
+    </main>
+
+    <footer id="footer">
+      <div class="container">
+        <p>© <span id="datee"></span> Mathéo Beauval</p>
+        <p class="credit">Modèle d'origine : <a href="https://github.com/CommunityPro/portfolio-html" target="_blank" rel="noopener">CommunityPro</a> (MIT)</p>
+      </div>
+    </footer>
+
+    <script src="../js/script.js"></script>
+  </body>
+</html>

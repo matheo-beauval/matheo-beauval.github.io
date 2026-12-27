@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Examen TP : infrastructure d'entreprise sous Packet Tracer — Mathéo Beauval</title>
+    <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg" />
+    <script>
+      (function () {
+        var saved = localStorage.getItem("theme");
+        var dark = saved ? saved === "dark" : window.matchMedia("(prefers-color-scheme: dark)").matches;
+        document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
+      })();
+    </script>
+    <link rel="stylesheet" href="https://use.fontawesome.com/releases/v5.15.4/css/all.css" integrity="sha384-DyZ88mC6Up2uqS4h/KRgHuoeGwBcD4Ng9SiP4dIRy0EXTlnuz47vAwmeGwVChigm" crossorigin="anonymous" />
+    <link rel="stylesheet" href="../css/style.css" />
+    <link rel="stylesheet" href="../css/utilities.css" />
+  </head>
+
+  <body>
+    <nav class="navbar">
+      <div class="container">
+        <a id="logo" aria-label="Accueil" href="../index.html"><span class="logo-mark" aria-hidden="true">MB</span><span class="logo-name">Math&eacute;o Beauval</span></a>
+        <ul class="nav-menu">
+          <li><a class="nav-link" href="../index.html#competences">Compétences</a></li>
+          <li><a class="nav-link" href="../index.html#projects">Projets</a></li>
+          <li><a class="nav-link" href="../index.html#tp">Fiches TP</a></li>
+          <li><a class="nav-link" href="../index.html#parcours">Parcours</a></li>
+          <li><a class="nav-link" href="../index.html#contact">Contact</a></li>
+          <li class="theme-switch">
+            <input type="checkbox" id="switch" aria-label="Activer le mode sombre" />
+            <label class="toggle-icons" for="switch">
+              <img class="moon" src="../assets/moon.svg" alt="" />
+              <img class="sun" src="../assets/sun.svg" alt="" />
+            </label>
+          </li>
+        </ul>
+        <button class="hamburger" aria-label="Ouvrir le menu">
+          <span class="bar"></span><span class="bar"></span><span class="bar"></span>
+        </button>
+      </div>
+    </nav>
+
+    <main>
+      <article class="container fiche">
+        <a class="back" href="../index.html#tp"><i class="fas fa-arrow-left"></i> Toutes les fiches TP</a>
+        <h1>Examen TP : infrastructure d'entreprise sous Packet Tracer</h1>
+        <p class="lead">Concevoir de A à Z le réseau d'une petite entreprise sur deux niveaux : trois services en VLAN, un trunk entre les étages, du routage inter-VLAN et des accès sécurisés.</p>
+
+        <div class="fiche-meta">
+          <div><strong>Module</strong><span>R1.03 — Réseaux locaux et équipements actifs</span></div>
+          <div><strong>Date</strong><span>Décembre 2026</span></div>
+          <div><strong>Compétence</strong><span>Administrer</span></div>
+          <div><strong>Outils</strong><span>Packet Tracer, 2 commutateurs 2960, routeur 1941</span></div>
+        </div>
+
+        <div class="cr-files">
+          <p><i class="fas fa-file-pdf"></i><span><strong>Compte rendu complet</strong><small>Toutes les commandes, captures et tests</small></span></p>
+          <a class="btn btn-primary" href="../assets/cr/CR_R103_Examen_TP.pdf" target="_blank" rel="noopener">Examen TP <i class="fas fa-download"></i></a>
+        </div>
+
+        <h2>Le cahier des charges</h2>
+        <table>
+          <tr><th>VLAN</th><th>Service</th><th>Réseau</th><th>Passerelle</th></tr>
+          <tr><td>10</td><td>direction</td><td>192.168.10.0/24</td><td>192.168.10.1</td></tr>
+          <tr><td>20</td><td>commercial</td><td>192.168.20.0/24</td><td>192.168.20.1</td></tr>
+          <tr><td>30</td><td>dev</td><td>192.168.30.0/24</td><td>192.168.30.1</td></tr>
+          <tr><td>99</td><td>gestion</td><td>192.168.99.0/24</td><td>non routé</td></tr>
+        </table>
+        <p>Un commutateur au RDC, un à l'étage, un PC de chaque service sur chaque niveau.</p>
+
+        <h2>La démarche</h2>
+        <ul>
+          <li><strong>Mêmes VLAN sur les deux commutateurs</strong> (mêmes numéros, mêmes noms), sinon le trunk transporte des trames que le voisin ne sait pas traiter.</li>
+          <li><strong>Tous les ports éteints d'abord</strong>, puis seuls les ports utilisés sont réactivés au moment de leur affectation : aucune prise libre ne donne accès au réseau.</li>
+          <li><strong>Trunk Fa0/24</strong> entre les étages pour les 4 VLAN, et <strong>trunk Gi0/1</strong> vers le routeur limité aux VLAN 10, 20 et 30 (le 99 ne doit pas être routé).</li>
+          <li><strong>Router on a stick</strong> : trois sous-interfaces <code>Gi0/0.10</code>, <code>.20</code>, <code>.30</code> avec <code>encapsulation dot1Q</code>.</li>
+          <li><strong>Sécurisation</strong> des trois équipements : <code>enable secret</code>, mots de passe console et vty, puis <code>service password-encryption</code> pour qu'aucun mot de passe n'apparaisse en clair.</li>
+        </ul>
+
+        <h2>Les tests</h2>
+        <table>
+          <tr><th>Test</th><th>Ce qui est vérifié</th><th>Résultat</th></tr>
+          <tr><td>dir1 → dir2, vente1 → vente2, dev1 → dev2</td><td>Même VLAN, à travers le trunk</td><td>Succès</td></tr>
+          <tr><td>dir1 → vente1, dir1 → dev2, vente2 → dev1</td><td>Routage inter-VLAN</td><td>Succès</td></tr>
+          <tr><td>sw-rdc → sw-etage</td><td>VLAN de gestion</td><td>Succès</td></tr>
+          <tr><td>dir1 → sw-rdc</td><td>VLAN 99 non routé</td><td>Échec attendu</td></tr>
+        </table>
+
+        <div class="callout">
+          <p><strong>Ce que j'ai appris</strong></p>
+          <p>Assembler en une seule maquette tout ce qu'on avait vu séparément (VLAN, trunk, routage, sécurité), et surtout tester méthodiquement : prouver que ce qui doit passer passe, et que ce qui doit être bloqué l'est. J'ai terminé par une liste des erreurs fréquentes (un <code>no shutdown</code> oublié, un mauvais numéro dans <code>dot1Q</code>…) pour gagner du temps le jour de l'examen.</p>
+        </div>
+      </article>
+    </main>
+
+    <footer id="footer">
+      <div class="container">
+        <p>© <span id="datee"></span> Mathéo Beauval</p>
+        <p class="credit">Modèle d'origine : <a href="https://github.com/CommunityPro/portfolio-html" target="_blank" rel="noopener">CommunityPro</a> (MIT)</p>
+      </div>
+    </footer>
+
+    <script src="../js/script.js"></script>
+  </body>
+</html>

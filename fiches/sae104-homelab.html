@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SAÉ 1.04 : notions de homelab — Mathéo Beauval</title>
+    <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg" />
+    <script>
+      (function () {
+        var saved = localStorage.getItem("theme");
+        var dark = saved ? saved === "dark" : window.matchMedia("(prefers-color-scheme: dark)").matches;
+        document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
+      })();
+    </script>
+    <link rel="stylesheet" href="https://use.fontawesome.com/releases/v5.15.4/css/all.css" integrity="sha384-DyZ88mC6Up2uqS4h/KRgHuoeGwBcD4Ng9SiP4dIRy0EXTlnuz47vAwmeGwVChigm" crossorigin="anonymous" />
+    <link rel="stylesheet" href="../css/style.css" />
+    <link rel="stylesheet" href="../css/utilities.css" />
+  </head>
+
+  <body>
+    <nav class="navbar">
+      <div class="container">
+        <a id="logo" aria-label="Accueil" href="../index.html"><span class="logo-mark" aria-hidden="true">MB</span><span class="logo-name">Math&eacute;o Beauval</span></a>
+        <ul class="nav-menu">
+          <li><a class="nav-link" href="../index.html#competences">Compétences</a></li>
+          <li><a class="nav-link" href="../index.html#projects">Projets</a></li>
+          <li><a class="nav-link" href="../index.html#tp">Fiches TP</a></li>
+          <li><a class="nav-link" href="../index.html#parcours">Parcours</a></li>
+          <li><a class="nav-link" href="../index.html#contact">Contact</a></li>
+          <li class="theme-switch">
+            <input type="checkbox" id="switch" aria-label="Activer le mode sombre" />
+            <label class="toggle-icons" for="switch">
+              <img class="moon" src="../assets/moon.svg" alt="" />
+              <img class="sun" src="../assets/sun.svg" alt="" />
+            </label>
+          </li>
+        </ul>
+        <button class="hamburger" aria-label="Ouvrir le menu">
+          <span class="bar"></span><span class="bar"></span><span class="bar"></span>
+        </button>
+      </div>
+    </nav>
+
+    <main>
+      <article class="container fiche">
+        <a class="back" href="../index.html#tp"><i class="fas fa-arrow-left"></i> Toutes les fiches TP</a>
+        <h1>SAÉ 1.04 : notions de homelab</h1>
+        <p class="lead">Une synthèse personnelle sur les briques d'un laboratoire à la maison : conteneurs, virtualisation, stockage en réseau, accès à distance et sécurité.</p>
+
+        <div class="fiche-meta">
+          <div><strong>Module</strong><span>SAÉ 1.04 — Se présenter sur Internet</span></div>
+          <div><strong>Date</strong><span>Décembre 2026</span></div>
+          <div><strong>Compétence</strong><span>Administrer</span></div>
+          <div><strong>Notions</strong><span>Docker, Proxmox VE, NAS et RAID, VPN, Cloudflare</span></div>
+        </div>
+
+        <div class="cr-files">
+          <p><i class="fas fa-file-pdf"></i><span><strong>Document complet</strong><small>Le cours, les tableaux comparatifs et les sources</small></span></p>
+          <a class="btn btn-primary" href="../assets/cr/SAE104_Homelab.pdf" target="_blank" rel="noopener">Synthèse homelab <i class="fas fa-download"></i></a>
+        </div>
+
+        <h2>Conteneurs et Docker</h2>
+        <p>Un conteneur isole une application avec ses dépendances, en partageant le noyau de la machine hôte : léger, portable et jetable. Avec Docker, une <strong>image</strong> est la recette et un <strong>conteneur</strong> est une image qui tourne.</p>
+        <pre class="code">docker run hello-world             # tester l'installation
+docker run -d -p 8080:80 nginx      # un serveur web en une commande
+docker run -it debian bash          # un Debian vierge pour expérimenter</pre>
+
+        <h2>Proxmox VE</h2>
+        <p>Un hyperviseur de type 1 basé sur Debian, gratuit et open source. Il gère des machines virtuelles complètes (KVM) et des conteneurs Linux légers (LXC) depuis une interface web, avec snapshots, sauvegardes et réseaux virtuels. Proxmox gère des machines, Docker des applications : on installe souvent Docker dans une VM sous Proxmox.</p>
+
+        <h2>NAS et RAID</h2>
+        <table>
+          <tr><th>RAID</th><th>Principe</th><th>Pannes tolérées</th></tr>
+          <tr><td>0</td><td>Données réparties : rapide, sans sécurité</td><td>Aucune</td></tr>
+          <tr><td>1</td><td>Miroir sur deux disques</td><td>1</td></tr>
+          <tr><td>5</td><td>Parité répartie (XOR)</td><td>1</td></tr>
+          <tr><td>6</td><td>Double parité</td><td>2</td></tr>
+        </table>
+        <p>Le RAID protège d'une panne de disque, pas d'un ransomware ni d'une suppression : il faut en plus une sauvegarde <strong>3-2-1</strong> (3 copies, 2 supports, 1 hors site).</p>
+
+        <h2>Accéder à son NAS de l'extérieur, en sécurité</h2>
+        <ul>
+          <li><strong>VPN</strong> (WireGuard de préférence, sinon OpenVPN) pour accéder à tout le réseau, pour soi seul.</li>
+          <li><strong>Cloudflare Tunnel</strong> pour partager un service web, utile derrière du CGNAT, mais toujours protégé par Cloudflare Access.</li>
+          <li>Aucune interface d'administration exposée sur Internet, double authentification, mises à jour et sauvegardes hors ligne.</li>
+        </ul>
+
+        <div class="callout">
+          <p><strong>Ce que j'ai appris</strong></p>
+          <p>Faire le lien entre les cours et un vrai projet personnel : savoir choisir entre un conteneur et une VM, entre un VPN et un tunnel, et penser la sécurité et les sauvegardes dès le départ.</p>
+        </div>
+      </article>
+    </main>
+
+    <footer id="footer">
+      <div class="container">
+        <p>© <span id="datee"></span> Mathéo Beauval</p>
+        <p class="credit">Modèle d'origine : <a href="https://github.com/CommunityPro/portfolio-html" target="_blank" rel="noopener">CommunityPro</a> (MIT)</p>
+      </div>
+    </footer>
+
+    <script src="../js/script.js"></script>
+  </body>
+</html>

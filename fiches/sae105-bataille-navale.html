@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SAÉ 1.05 : bataille navale en C — Mathéo Beauval</title>
+    <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg" />
+    <script>
+      (function () {
+        var saved = localStorage.getItem("theme");
+        var dark = saved ? saved === "dark" : window.matchMedia("(prefers-color-scheme: dark)").matches;
+        document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
+      })();
+    </script>
+    <link rel="stylesheet" href="https://use.fontawesome.com/releases/v5.15.4/css/all.css" integrity="sha384-DyZ88mC6Up2uqS4h/KRgHuoeGwBcD4Ng9SiP4dIRy0EXTlnuz47vAwmeGwVChigm" crossorigin="anonymous" />
+    <link rel="stylesheet" href="../css/style.css" />
+    <link rel="stylesheet" href="../css/utilities.css" />
+  </head>
+
+  <body>
+    <nav class="navbar">
+      <div class="container">
+        <a id="logo" aria-label="Accueil" href="../index.html"><span class="logo-mark" aria-hidden="true">MB</span><span class="logo-name">Math&eacute;o Beauval</span></a>
+        <ul class="nav-menu">
+          <li><a class="nav-link" href="../index.html#competences">Compétences</a></li>
+          <li><a class="nav-link" href="../index.html#projects">Projets</a></li>
+          <li><a class="nav-link" href="../index.html#tp">Fiches TP</a></li>
+          <li><a class="nav-link" href="../index.html#parcours">Parcours</a></li>
+          <li><a class="nav-link" href="../index.html#contact">Contact</a></li>
+          <li class="theme-switch">
+            <input type="checkbox" id="switch" aria-label="Activer le mode sombre" />
+            <label class="toggle-icons" for="switch">
+              <img class="moon" src="../assets/moon.svg" alt="" />
+              <img class="sun" src="../assets/sun.svg" alt="" />
+            </label>
+          </li>
+        </ul>
+        <button class="hamburger" aria-label="Ouvrir le menu">
+          <span class="bar"></span><span class="bar"></span><span class="bar"></span>
+        </button>
+      </div>
+    </nav>
+
+    <main>
+      <article class="container fiche">
+        <a class="back" href="../index.html#projects"><i class="fas fa-arrow-left"></i> Tous les projets</a>
+        <h1>SAÉ 1.05 : bataille navale en C</h1>
+        <p class="lead">Développer pas à pas le moteur d'un jeu de bataille navale en langage C : modéliser les données, manipuler des grilles et construire le projet avec CMake.</p>
+
+        <div class="fiche-meta">
+          <div><strong>Type</strong><span>SAÉ — projet de programmation</span></div>
+          <div><strong>Date</strong><span>Novembre 2026 (en cours)</span></div>
+          <div><strong>Compétence</strong><span>Programmer</span></div>
+          <div><strong>Outils</strong><span>C, CMake, tests unitaires</span></div>
+        </div>
+
+        <div class="cr-files">
+          <p><i class="fas fa-file-pdf"></i><span><strong>Compte rendu complet</strong><small>Un PDF par séance, avec captures et réponses détaillées</small></span></p>
+          <a class="btn btn-primary" href="../assets/cr/CR_SAE105_TP1.pdf" target="_blank" rel="noopener">TD1 / TP1 <i class="fas fa-download"></i></a>
+          <a class="btn btn-primary" href="../assets/cr/CR_SAE105_TP2.pdf" target="_blank" rel="noopener">TD2 / TP2 <i class="fas fa-download"></i></a>
+        </div>
+        <h2>Modéliser les données avec des structures</h2>
+        <pre class="code">typedef struct {
+  int  ligne, colonne;   /* première case, -1 si non placé */
+  int  taille;           /* 5, 4, 3, 3 ou 2 cases */
+  int  touches;          /* coulé quand touches == taille */
+  bool vertical, place;
+} Navire;                /* 20 octets en mémoire */</pre>
+        <ul>
+          <li>Différence entre un <strong>type</strong> (<code>Navire</code>, un modèle sans valeur) et une <strong>variable</strong> (<code>navire</code>, un objet réel en mémoire).</li>
+          <li>Passage par copie ou par adresse : une fonction qui reçoit une copie ne modifie pas l'original. Il faut lui passer un pointeur. J'ai écrit mes prédictions avant d'exécuter, puis je les ai vérifiées.</li>
+        </ul>
+
+        <h2>Grilles et conversions</h2>
+        <p>La grille 10 × 10 stocke <code>0</code> pour l'eau et <code>id + 1</code> pour chaque navire. Sinon, le premier navire (id 0) serait confondu avec l'eau.</p>
+        <pre class="code">int l = lettre - 'A';     /* 'D' - 'A' = 3   */
+int c = numero - 1;       /* 7 - 1 = 6       */
+/* D7 (affichage)  &lt;-&gt;  (3,6) (moteur C) */
+
+static bool case_valide(int l, int c) {
+  return l >= 0 && l < BN_DIM && c >= 0 && c < BN_DIM;
+}</pre>
+        <p>Le C ne vérifie pas les bornes des tableaux : lire <code>grille[10][3]</code> touche une autre zone mémoire. Le contrôle doit donc toujours précéder l'accès, et l'opérateur <code>&amp;&amp;</code> garantit cet ordre.</p>
+
+        <h2>Construire avec CMake</h2>
+        <p>Le projet se compile par cibles avec CMake, et des tests vérifient le comportement du moteur. Le moteur est aussi relié à une interface web et à un historique des coups au format CSV.</p>
+
+        <div class="callout">
+          <p><strong>Ce que j'ai appris</strong></p>
+          <p>Les bases solides du C : structures, pointeurs, tableaux à deux dimensions et contrôle des bornes. J'ai aussi appris à travailler dans un projet déjà structuré (en-têtes, sources, tests, CMake), comme en entreprise.</p>
+        </div>
+      </article>
+    </main>
+
+    <footer id="footer">
+      <div class="container">
+        <p>© <span id="datee"></span> Mathéo Beauval</p>
+        <p class="credit">Modèle d'origine : <a href="https://github.com/CommunityPro/portfolio-html" target="_blank" rel="noopener">CommunityPro</a> (MIT)</p>
+      </div>
+    </footer>
+
+    <script src="../js/script.js"></script>
+  </body>
+</html>

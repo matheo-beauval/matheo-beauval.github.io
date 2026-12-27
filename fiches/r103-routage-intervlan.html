@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Routage inter-VLAN : trois méthodes — Mathéo Beauval</title>
+    <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg" />
+    <script>
+      (function () {
+        var saved = localStorage.getItem("theme");
+        var dark = saved ? saved === "dark" : window.matchMedia("(prefers-color-scheme: dark)").matches;
+        document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
+      })();
+    </script>
+    <link rel="stylesheet" href="https://use.fontawesome.com/releases/v5.15.4/css/all.css" integrity="sha384-DyZ88mC6Up2uqS4h/KRgHuoeGwBcD4Ng9SiP4dIRy0EXTlnuz47vAwmeGwVChigm" crossorigin="anonymous" />
+    <link rel="stylesheet" href="../css/style.css" />
+    <link rel="stylesheet" href="../css/utilities.css" />
+  </head>
+
+  <body>
+    <nav class="navbar">
+      <div class="container">
+        <a id="logo" aria-label="Accueil" href="../index.html"><span class="logo-mark" aria-hidden="true">MB</span><span class="logo-name">Math&eacute;o Beauval</span></a>
+        <ul class="nav-menu">
+          <li><a class="nav-link" href="../index.html#competences">Compétences</a></li>
+          <li><a class="nav-link" href="../index.html#projects">Projets</a></li>
+          <li><a class="nav-link" href="../index.html#tp">Fiches TP</a></li>
+          <li><a class="nav-link" href="../index.html#parcours">Parcours</a></li>
+          <li><a class="nav-link" href="../index.html#contact">Contact</a></li>
+          <li class="theme-switch">
+            <input type="checkbox" id="switch" aria-label="Activer le mode sombre" />
+            <label class="toggle-icons" for="switch">
+              <img class="moon" src="../assets/moon.svg" alt="" />
+              <img class="sun" src="../assets/sun.svg" alt="" />
+            </label>
+          </li>
+        </ul>
+        <button class="hamburger" aria-label="Ouvrir le menu">
+          <span class="bar"></span><span class="bar"></span><span class="bar"></span>
+        </button>
+      </div>
+    </nav>
+
+    <main>
+      <article class="container fiche">
+        <a class="back" href="../index.html#tp"><i class="fas fa-arrow-left"></i> Toutes les fiches TP</a>
+        <h1>Routage inter-VLAN : trois méthodes</h1>
+        <p class="lead">Isoler deux services dans des VLAN, constater qu'ils ne se parlent plus, puis les faire communiquer de trois façons : un routeur à plusieurs interfaces, le « router on a stick » et un commutateur de couche 3.</p>
+
+        <div class="fiche-meta">
+          <div><strong>Module</strong><span>R1.03 — Réseaux locaux et équipements actifs</span></div>
+          <div><strong>Date</strong><span>Décembre 2026</span></div>
+          <div><strong>Compétence</strong><span>Administrer</span></div>
+          <div><strong>Outils</strong><span>Packet Tracer, Cisco IOS, ISR4331, 2811, MLS 3560</span></div>
+        </div>
+
+        <div class="cr-files">
+          <p><i class="fas fa-file-pdf"></i><span><strong>Compte rendu complet</strong><small>Captures, tableaux d'adressage et réponses détaillées</small></span></p>
+          <a class="btn btn-primary" href="../assets/cr/CR_R103_TP3.pdf" target="_blank" rel="noopener">TP3 <i class="fas fa-download"></i></a>
+        </div>
+
+        <h2>1. Des VLAN étanches</h2>
+        <table>
+          <tr><th>Ports</th><th>VLAN</th><th>Réseau</th></tr>
+          <tr><td>Fa0/1 – Fa0/10</td><td>10 administration</td><td>192.168.10.0/24</td></tr>
+          <tr><td>Fa0/11 – Fa0/20</td><td>20 etudiants</td><td>192.168.20.0/24</td></tr>
+          <tr><td>Fa0/21 – Fa0/22</td><td>99 gestion</td><td>192.168.99.0/24</td></tr>
+          <tr><td>Fa0/23 – Fa0/24</td><td colspan="2">Agrégation 802.1Q</td></tr>
+        </table>
+        <p>Tous les ports sont d'abord éteints, puis seuls ceux des PC sont réactivés. Un PC du VLAN 10 joint son voisin du VLAN 10, mais le ping vers le VLAN 20 échoue à 100 % : sans routeur, les VLAN sont bien isolés.</p>
+
+        <h2>2. Un routeur, une interface par VLAN</h2>
+        <p>Chaque VLAN arrive sur une interface physique du routeur, qui sert de passerelle (<code>.254</code>). Après configuration des passerelles sur les PC, les pings entre VLAN passent. Le <strong>TTL à 127 au lieu de 128</strong> prouve que le paquet a traversé le routeur.</p>
+
+        <h2>3. « Router on a stick »</h2>
+        <p>Un seul câble entre le routeur et le commutateur, en trunk. L'interface physique est découpée en sous-interfaces, une par VLAN :</p>
+        <pre class="code">SW1(config)# interface fa0/24
+SW1(config-if)# switchport mode trunk
+R1(config)# interface fa0/0.10
+R1(config-subif)# encapsulation dot1q 10
+R1(config-subif)# ip address 192.168.10.254 255.255.255.0
+R1(config)# interface fa0/0.20
+R1(config-subif)# encapsulation dot1q 20
+R1(config-subif)# ip address 192.168.20.254 255.255.255.0</pre>
+        <p>La table de routage contient alors les trois réseaux (10, 20 et 99), chacun derrière sa sous-interface.</p>
+
+        <h2>4. Commutateur multicouche (couche 3)</h2>
+        <ul>
+          <li>Une interface virtuelle (<strong>SVI</strong>) par VLAN avec <code>interface vlan 10</code>, etc. : elles servent de passerelles.</li>
+          <li><code>ip routing</code> active le routage : la table passe de zéro route à cinq réseaux directement connectés.</li>
+          <li><code>no switchport</code> transforme le port G0/2 en port routé vers l'extérieur (le « cloud »).</li>
+          <li>Tests : TTL 128 dans un même VLAN, TTL 127 entre VLAN, et le cloud est joignable depuis tous les VLAN.</li>
+        </ul>
+
+        <div class="callout">
+          <p><strong>Ce que j'ai appris</strong></p>
+          <p>Trois réponses au même besoin, avec leurs limites : une interface par VLAN consomme des ports, le router on a stick concentre tout le trafic sur un câble, et le commutateur de couche 3 route directement « en interne ». J'ai aussi pris l'habitude de lire le TTL pour savoir si un paquet a été routé.</p>
+        </div>
+      </article>
+    </main>
+
+    <footer id="footer">
+      <div class="container">
+        <p>© <span id="datee"></span> Mathéo Beauval</p>
+        <p class="credit">Modèle d'origine : <a href="https://github.com/CommunityPro/portfolio-html" target="_blank" rel="noopener">CommunityPro</a> (MIT)</p>
+      </div>
+    </footer>
+
+    <script src="../js/script.js"></script>
+  </body>
+</html>

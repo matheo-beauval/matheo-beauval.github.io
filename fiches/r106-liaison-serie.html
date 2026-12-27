@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Liaison série sous Proteus : du caractère à la phrase — Mathéo Beauval</title>
+    <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg" />
+    <script>
+      (function () {
+        var saved = localStorage.getItem("theme");
+        var dark = saved ? saved === "dark" : window.matchMedia("(prefers-color-scheme: dark)").matches;
+        document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
+      })();
+    </script>
+    <link rel="stylesheet" href="https://use.fontawesome.com/releases/v5.15.4/css/all.css" integrity="sha384-DyZ88mC6Up2uqS4h/KRgHuoeGwBcD4Ng9SiP4dIRy0EXTlnuz47vAwmeGwVChigm" crossorigin="anonymous" />
+    <link rel="stylesheet" href="../css/style.css" />
+    <link rel="stylesheet" href="../css/utilities.css" />
+  </head>
+
+  <body>
+    <nav class="navbar">
+      <div class="container">
+        <a id="logo" aria-label="Accueil" href="../index.html"><span class="logo-mark" aria-hidden="true">MB</span><span class="logo-name">Math&eacute;o Beauval</span></a>
+        <ul class="nav-menu">
+          <li><a class="nav-link" href="../index.html#competences">Compétences</a></li>
+          <li><a class="nav-link" href="../index.html#projects">Projets</a></li>
+          <li><a class="nav-link" href="../index.html#tp">Fiches TP</a></li>
+          <li><a class="nav-link" href="../index.html#parcours">Parcours</a></li>
+          <li><a class="nav-link" href="../index.html#contact">Contact</a></li>
+          <li class="theme-switch">
+            <input type="checkbox" id="switch" aria-label="Activer le mode sombre" />
+            <label class="toggle-icons" for="switch">
+              <img class="moon" src="../assets/moon.svg" alt="" />
+              <img class="sun" src="../assets/sun.svg" alt="" />
+            </label>
+          </li>
+        </ul>
+        <button class="hamburger" aria-label="Ouvrir le menu">
+          <span class="bar"></span><span class="bar"></span><span class="bar"></span>
+        </button>
+      </div>
+    </nav>
+
+    <main>
+      <article class="container fiche">
+        <a class="back" href="../index.html#tp"><i class="fas fa-arrow-left"></i> Toutes les fiches TP</a>
+        <h1>Liaison série sous Proteus : du caractère à la phrase</h1>
+        <p class="lead">Simuler l'envoi de caractères sur une liaison série vers un écran LCD : d'abord une lettre câblée à la main, puis une phrase entière pilotée par un microcontrôleur programmé en Arduino.</p>
+
+        <div class="fiche-meta">
+          <div><strong>Module</strong><span>R1.06 — Architecture des systèmes numériques</span></div>
+          <div><strong>Date</strong><span>Novembre 2026</span></div>
+          <div><strong>Compétence</strong><span>Programmer</span></div>
+          <div><strong>Outils</strong><span>Proteus, Arduino (C), registre 74HC374</span></div>
+        </div>
+
+        <div class="cr-files">
+          <p><i class="fas fa-file-pdf"></i><span><strong>Compte rendu complet</strong><small>Schémas de câblage, résultats et code</small></span></p>
+          <a class="btn btn-primary" href="../assets/cr/CR_R106_TP1-TP2.pdf" target="_blank" rel="noopener">TP1 et TP2 <i class="fas fa-download"></i></a>
+        </div>
+
+        <h2>TP1 — Envoyer la lettre A</h2>
+        <p>En liaison série, les 8 bits d'un caractère partent l'un après l'autre sur un seul fil, encadrés par un bit de start, un bit de parité et un bit de stop.</p>
+        <table>
+          <tr><th>Start</th><th>Donnée (A = ASCII 65)</th><th>Parité paire</th><th>Stop</th></tr>
+          <tr><td>0</td><td>0100 0001</td><td>0 (deux bits à 1)</td><td>1</td></tr>
+        </table>
+        <p>Les entrées D0 et D6 sont reliées à Vcc, les autres à la masse.</p>
+        <p><strong>Problème rencontré :</strong> l'écran restait vide. L'horloge était réglée à 2,4 MHz alors que l'écran attend 2400 bauds : les bits partaient mille fois trop vite. Après correction à 2400 Hz et un léger retard du signal <code>En</code>, le « A » s'est affiché.</p>
+
+        <h2>TP2 — Afficher une phrase</h2>
+        <p>Le microcontrôleur envoie la phrase lettre par lettre : il pose le code du caractère sur le port D, envoie une impulsion sur <code>Load_Data</code> pour le charger dans le registre, puis attend que le signal <code>Busy</code> indique que la trame est partie.</p>
+        <pre class="code">String Phrase = "Je suis un etudiant de RT1 annee 2026";
+int i = 0;
+
+void loop() {
+  if (i &gt;= Phrase.length()) {
+    // toute la phrase est envoyée
+  } else if (digitalRead(Busy) == LOW) {
+    // émetteur occupé : on attend
+  } else {
+    PORTD = Phrase[i];             // code de la lettre sur les 8 fils
+    digitalWrite(Load_Data, HIGH); // chargement dans le registre
+    digitalWrite(Load_Data, LOW);
+    i++;                           // lettre suivante
+  }
+}</pre>
+
+        <div class="callout">
+          <p><strong>Ce que j'ai appris</strong></p>
+          <p>Ce qui se cache derrière une simple lettre envoyée : le codage ASCII, la trame série et le bit de parité. Et l'importance de la vitesse de transmission : émetteur et récepteur doivent être réglés pareil, sinon rien ne passe.</p>
+        </div>
+      </article>
+    </main>
+
+    <footer id="footer">
+      <div class="container">
+        <p>© <span id="datee"></span> Mathéo Beauval</p>
+        <p class="credit">Modèle d'origine : <a href="https://github.com/CommunityPro/portfolio-html" target="_blank" rel="noopener">CommunityPro</a> (MIT)</p>
+      </div>
+    </footer>
+
+    <script src="../js/script.js"></script>
+  </body>
+</html>

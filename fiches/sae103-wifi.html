@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SAÉ 1.03 : mesures et cartographie WiFi — Mathéo Beauval</title>
+    <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg" />
+    <script>
+      (function () {
+        var saved = localStorage.getItem("theme");
+        var dark = saved ? saved === "dark" : window.matchMedia("(prefers-color-scheme: dark)").matches;
+        document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
+      })();
+    </script>
+    <link rel="stylesheet" href="https://use.fontawesome.com/releases/v5.15.4/css/all.css" integrity="sha384-DyZ88mC6Up2uqS4h/KRgHuoeGwBcD4Ng9SiP4dIRy0EXTlnuz47vAwmeGwVChigm" crossorigin="anonymous" />
+    <link rel="stylesheet" href="../css/style.css" />
+    <link rel="stylesheet" href="../css/utilities.css" />
+  </head>
+
+  <body>
+    <nav class="navbar">
+      <div class="container">
+        <a id="logo" aria-label="Accueil" href="../index.html"><span class="logo-mark" aria-hidden="true">MB</span><span class="logo-name">Math&eacute;o Beauval</span></a>
+        <ul class="nav-menu">
+          <li><a class="nav-link" href="../index.html#competences">Compétences</a></li>
+          <li><a class="nav-link" href="../index.html#projects">Projets</a></li>
+          <li><a class="nav-link" href="../index.html#tp">Fiches TP</a></li>
+          <li><a class="nav-link" href="../index.html#parcours">Parcours</a></li>
+          <li><a class="nav-link" href="../index.html#contact">Contact</a></li>
+          <li class="theme-switch">
+            <input type="checkbox" id="switch" aria-label="Activer le mode sombre" />
+            <label class="toggle-icons" for="switch">
+              <img class="moon" src="../assets/moon.svg" alt="" />
+              <img class="sun" src="../assets/sun.svg" alt="" />
+            </label>
+          </li>
+        </ul>
+        <button class="hamburger" aria-label="Ouvrir le menu">
+          <span class="bar"></span><span class="bar"></span><span class="bar"></span>
+        </button>
+      </div>
+    </nav>
+
+    <main>
+      <article class="container fiche">
+        <a class="back" href="../index.html#projects"><i class="fas fa-arrow-left"></i> Tous les projets</a>
+        <h1>SAÉ 1.03 : mesures et cartographie WiFi</h1>
+        <p class="lead">Mesurer la couverture WiFi du campus, convertir et comparer des puissances, puis estimer le signal entre deux points de mesure par interpolation.</p>
+
+        <div class="fiche-meta">
+          <div><strong>Type</strong><span>SAÉ — projet en binôme</span></div>
+          <div><strong>Date</strong><span>Novembre 2026</span></div>
+          <div><strong>Compétence</strong><span>Connecter</span></div>
+          <div><strong>Outils</strong><span>NetSpot, WiFi Analyzer</span></div>
+        </div>
+
+        <div class="cr-files">
+          <p><i class="fas fa-file-pdf"></i><span><strong>Compte rendu complet</strong><small>Un PDF par séance, avec captures et réponses détaillées</small></span></p>
+          <a class="btn btn-primary" href="../assets/cr/CR_SAE103_TP1.pdf" target="_blank" rel="noopener">TP1 <i class="fas fa-download"></i></a>
+          <a class="btn btn-primary" href="../assets/cr/Audit_WiFi_SAE103.pdf" target="_blank" rel="noopener">Rapport d'audit WiFi <i class="fas fa-download"></i></a>
+        </div>
+        <h2>Analyser le spectre</h2>
+        <p>Avec NetSpot, j'ai identifié les réseaux présents (SSID, BSSID, canal, bande 2,4 ou 5 GHz, sécurité WPA2) et observé leurs niveaux de signal et de bruit.</p>
+
+        <h2>Pourquoi on parle en dBm</h2>
+        <pre class="code">P(mW) = 10^(P(dBm) / 10)
+-40 dBm → 1 × 10⁻⁴ mW
+-60 dBm → 1 × 10⁻⁶ mW
+-91 dBm → 7,9 × 10⁻¹⁰ mW</pre>
+        <p>Sur un graphique en mW, seul le signal le plus fort est visible : les deux autres sont 100 et environ 126 000 fois plus faibles et paraissent nuls. L'échelle logarithmique (dBm) est indispensable pour comparer des signaux WiFi.</p>
+
+        <h2>Mesures sur le campus</h2>
+        <table>
+          <tr><th>Point</th><th>Canal</th><th>Bande</th><th>Signal</th></tr>
+          <tr><td>Point 1 (près de la borne)</td><td>44</td><td>5 GHz</td><td>−51 dBm</td></tr>
+          <tr><td>Point 2 (plus loin)</td><td>44</td><td>5 GHz</td><td>−68 dBm</td></tr>
+        </table>
+        <p>Même borne, même canal : seule la distance change, et le signal perd 17 dB.</p>
+
+        <h2>Estimer le signal par interpolation</h2>
+        <p>Entre deux points mesurés A et B, on estime le signal en un point C en pondérant chaque mesure par la distance :</p>
+        <pre class="code">MC = (AC × MA + CB × MB) / (AC + CB)
+   = (24 × (−78) + 20,65 × (−89)) / (24 + 20,65)
+   ≈ −83,1 dBm   (mesuré sur place : −70 dBm)</pre>
+        <p>L'écart entre l'estimation et la mesure montre les limites d'un modèle linéaire : les murs, les obstacles et les réflexions modifient la propagation.</p>
+        <!-- Remplace par une image : <img src="../assets/sae103-carte.png" alt="Carte de couverture WiFi"> -->
+        <div class="placeholder">Plan du campus avec les points de mesure et la carte de couverture</div>
+
+        <div class="callout">
+          <p><strong>Ce que j'ai appris</strong></p>
+          <p>Manipuler les décibels, mener une campagne de mesures sur le terrain et confronter un modèle théorique à la réalité. C'est la base d'un audit WiFi avant d'installer ou de déplacer des bornes.</p>
+        </div>
+      </article>
+    </main>
+
+    <footer id="footer">
+      <div class="container">
+        <p>© <span id="datee"></span> Mathéo Beauval</p>
+        <p class="credit">Modèle d'origine : <a href="https://github.com/CommunityPro/portfolio-html" target="_blank" rel="noopener">CommunityPro</a> (MIT)</p>
+      </div>
+    </footer>
+
+    <script src="../js/script.js"></script>
+  </body>
+</html>

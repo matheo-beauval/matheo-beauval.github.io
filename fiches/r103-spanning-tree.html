@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Redondance et Spanning Tree (STP) — Mathéo Beauval</title>
+    <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg" />
+    <script>
+      (function () {
+        var saved = localStorage.getItem("theme");
+        var dark = saved ? saved === "dark" : window.matchMedia("(prefers-color-scheme: dark)").matches;
+        document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
+      })();
+    </script>
+    <link rel="stylesheet" href="https://use.fontawesome.com/releases/v5.15.4/css/all.css" integrity="sha384-DyZ88mC6Up2uqS4h/KRgHuoeGwBcD4Ng9SiP4dIRy0EXTlnuz47vAwmeGwVChigm" crossorigin="anonymous" />
+    <link rel="stylesheet" href="../css/style.css" />
+    <link rel="stylesheet" href="../css/utilities.css" />
+  </head>
+
+  <body>
+    <nav class="navbar">
+      <div class="container">
+        <a id="logo" aria-label="Accueil" href="../index.html"><span class="logo-mark" aria-hidden="true">MB</span><span class="logo-name">Math&eacute;o Beauval</span></a>
+        <ul class="nav-menu">
+          <li><a class="nav-link" href="../index.html#competences">Compétences</a></li>
+          <li><a class="nav-link" href="../index.html#projects">Projets</a></li>
+          <li><a class="nav-link" href="../index.html#tp">Fiches TP</a></li>
+          <li><a class="nav-link" href="../index.html#parcours">Parcours</a></li>
+          <li><a class="nav-link" href="../index.html#contact">Contact</a></li>
+          <li class="theme-switch">
+            <input type="checkbox" id="switch" aria-label="Activer le mode sombre" />
+            <label class="toggle-icons" for="switch">
+              <img class="moon" src="../assets/moon.svg" alt="" />
+              <img class="sun" src="../assets/sun.svg" alt="" />
+            </label>
+          </li>
+        </ul>
+        <button class="hamburger" aria-label="Ouvrir le menu">
+          <span class="bar"></span><span class="bar"></span><span class="bar"></span>
+        </button>
+      </div>
+    </nav>
+
+    <main>
+      <article class="container fiche">
+        <a class="back" href="../index.html#tp"><i class="fas fa-arrow-left"></i> Toutes les fiches TP</a>
+        <h1>Redondance et Spanning Tree (STP)</h1>
+        <p class="lead">Trois commutateurs reliés en triangle : des liens de secours, mais aussi une boucle. Comprendre comment le protocole Spanning Tree élit une racine, bloque un port et se réorganise quand un équipement tombe.</p>
+
+        <div class="fiche-meta">
+          <div><strong>Module</strong><span>R1.03 — Réseaux locaux et équipements actifs</span></div>
+          <div><strong>Date</strong><span>Décembre 2026</span></div>
+          <div><strong>Compétence</strong><span>Administrer</span></div>
+          <div><strong>Outils</strong><span>Packet Tracer, 3 commutateurs 2960, Cisco IOS</span></div>
+        </div>
+
+        <div class="cr-files">
+          <p><i class="fas fa-file-pdf"></i><span><strong>Compte rendu complet</strong><small>Captures de <code>show spanning-tree</code> et réponses détaillées</small></span></p>
+          <a class="btn btn-primary" href="../assets/cr/CR_R103_TP4.pdf" target="_blank" rel="noopener">TP4 <i class="fas fa-download"></i></a>
+        </div>
+
+        <h2>L'élection de la racine</h2>
+        <p>Sans configuration, les trois commutateurs ont la même priorité : <strong>32769</strong> (32768 par défaut + le numéro du VLAN 1). C'est donc la plus petite adresse MAC qui départage, et S3 devient le <strong>root bridge</strong>.</p>
+        <table>
+          <tr><th>Commutateur</th><th>Port racine</th><th>Ports désignés</th><th>Port bloqué</th></tr>
+          <tr><td>S3 (racine)</td><td>aucun</td><td>Fa0/2, Fa0/3, Fa0/24</td><td>aucun</td></tr>
+          <tr><td>S1</td><td>Fa0/3</td><td>Fa0/1, Fa0/24</td><td>aucun</td></tr>
+          <tr><td>S2</td><td>Fa0/3</td><td>Fa0/24</td><td>Fa0/1 (LED orange)</td></tr>
+        </table>
+        <p>Sur le lien S1–S2, c'est S2 qui bloque son port, car son Bridge ID est le plus grand. La boucle est cassée et pourtant tous les pings passent.</p>
+
+        <h2>Simuler une panne</h2>
+        <p>Pendant un <code>ping -t</code> entre les deux PC éloignés de la racine, j'ai éteint tous les ports de S3. Après quelques « Request timed out », le temps que STP recalcule l'arbre, le port bloqué de S2 passe en transmission et <strong>S1 devient la nouvelle racine</strong> (la racine secondaire). Au rallumage, S3 reprend sa place.</p>
+
+        <h2>Choisir soi-même la racine</h2>
+        <pre class="code">S1(config)# spanning-tree vlan 1 priority 4096
+S2(config)# spanning-tree vlan 1 priority 8192
+! ou, plus simple :
+S3(config)# spanning-tree vlan 1 root primary
+S1(config)# spanning-tree vlan 1 root secondary</pre>
+        <p>La priorité doit être un multiple de 4096. Avec <code>root primary</code>, le commutateur choisit lui-même une valeur (24576) assez basse pour gagner.</p>
+
+        <h2>Le choix du port racine</h2>
+        <ul>
+          <li>Plusieurs liens FastEthernet vers la racine : même coût (19), donc c'est le plus petit numéro de port qui gagne (Fa0/3 contre Fa0/10 et Fa0/12).</li>
+          <li>Si on coupe Fa0/3, Fa0/10 prend le relais. Au <code>no shutdown</code>, Fa0/3 redevient port racine.</li>
+          <li>Un lien Gigabit (coût 4) passe devant tous les autres, même avec un numéro de port plus grand : STP compare d'abord le coût.</li>
+        </ul>
+        <p>La dernière partie (PortFast et BPDU Guard sur les ports des PC) est encore en cours.</p>
+
+        <div class="callout">
+          <p><strong>Ce que j'ai appris</strong></p>
+          <p>La redondance est indispensable, mais une boucle de niveau 2 provoquerait des tempêtes de broadcast. STP règle le problème en gardant un lien de secours en attente. J'ai compris l'ordre des critères (Bridge ID, coût, numéro de port) et vu en direct la reconvergence après une panne.</p>
+        </div>
+      </article>
+    </main>
+
+    <footer id="footer">
+      <div class="container">
+        <p>© <span id="datee"></span> Mathéo Beauval</p>
+        <p class="credit">Modèle d'origine : <a href="https://github.com/CommunityPro/portfolio-html" target="_blank" rel="noopener">CommunityPro</a> (MIT)</p>
+      </div>
+    </footer>
+
+    <script src="../js/script.js"></script>
+  </body>
+</html>

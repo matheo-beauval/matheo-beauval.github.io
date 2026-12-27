@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Commutateurs Cisco : configuration, sécurisation et VLAN — Mathéo Beauval</title>
+    <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg" />
+    <script>
+      (function () {
+        var saved = localStorage.getItem("theme");
+        var dark = saved ? saved === "dark" : window.matchMedia("(prefers-color-scheme: dark)").matches;
+        document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
+      })();
+    </script>
+    <link rel="stylesheet" href="https://use.fontawesome.com/releases/v5.15.4/css/all.css" integrity="sha384-DyZ88mC6Up2uqS4h/KRgHuoeGwBcD4Ng9SiP4dIRy0EXTlnuz47vAwmeGwVChigm" crossorigin="anonymous" />
+    <link rel="stylesheet" href="../css/style.css" />
+    <link rel="stylesheet" href="../css/utilities.css" />
+  </head>
+
+  <body>
+    <nav class="navbar">
+      <div class="container">
+        <a id="logo" aria-label="Accueil" href="../index.html"><span class="logo-mark" aria-hidden="true">MB</span><span class="logo-name">Math&eacute;o Beauval</span></a>
+        <ul class="nav-menu">
+          <li><a class="nav-link" href="../index.html#competences">Compétences</a></li>
+          <li><a class="nav-link" href="../index.html#projects">Projets</a></li>
+          <li><a class="nav-link" href="../index.html#tp">Fiches TP</a></li>
+          <li><a class="nav-link" href="../index.html#parcours">Parcours</a></li>
+          <li><a class="nav-link" href="../index.html#contact">Contact</a></li>
+          <li class="theme-switch">
+            <input type="checkbox" id="switch" aria-label="Activer le mode sombre" />
+            <label class="toggle-icons" for="switch">
+              <img class="moon" src="../assets/moon.svg" alt="" />
+              <img class="sun" src="../assets/sun.svg" alt="" />
+            </label>
+          </li>
+        </ul>
+        <button class="hamburger" aria-label="Ouvrir le menu">
+          <span class="bar"></span><span class="bar"></span><span class="bar"></span>
+        </button>
+      </div>
+    </nav>
+
+    <main>
+      <article class="container fiche">
+        <a class="back" href="../index.html#tp"><i class="fas fa-arrow-left"></i> Toutes les fiches TP</a>
+        <h1>Commutateurs Cisco : configuration, sécurisation et VLAN</h1>
+        <p class="lead">Prendre en main un vrai commutateur Cisco Catalyst 2960 en console, le sécuriser, puis segmenter un réseau en VLAN reliés par un lien trunk.</p>
+
+        <div class="fiche-meta">
+          <div><strong>Module</strong><span>R1.03 — Réseaux locaux et équipements actifs</span></div>
+          <div><strong>Date</strong><span>Novembre 2026</span></div>
+          <div><strong>Compétence</strong><span>Administrer</span></div>
+          <div><strong>Outils</strong><span>Cisco 2960, Cisco IOS, minicom, Packet Tracer</span></div>
+        </div>
+
+        <div class="cr-files">
+          <p><i class="fas fa-file-pdf"></i><span><strong>Compte rendu complet</strong><small>Un PDF par séance, avec captures et réponses détaillées</small></span></p>
+          <a class="btn btn-primary" href="../assets/cr/CR_R103_TP1.pdf" target="_blank" rel="noopener">TP1 <i class="fas fa-download"></i></a>
+          <a class="btn btn-primary" href="../assets/cr/CR_R103_TP2.pdf" target="_blank" rel="noopener">TP2 <i class="fas fa-download"></i></a>
+        </div>
+        <h2>TP1 — Configurer et sécuriser un commutateur</h2>
+        <ul>
+          <li>Connexion en <strong>console série</strong> avec minicom (9600-8-N-1, câble détecté sur <code>/dev/ttyUSB0</code>).</li>
+          <li>Remise en configuration d'usine : <code>erase startup-config</code>, suppression de <code>vlan.dat</code>, <code>reload</code>.</li>
+          <li>Analyse de la configuration par défaut : 24 ports FastEthernet, 2 GigabitEthernet, 16 lignes vty, IOS 15.0.</li>
+          <li>Configuration de base : nom d'hôte, mots de passe console et vty, <code>enable secret</code>, sauvegarde en NVRAM.</li>
+        </ul>
+        <p><strong>Durcissement :</strong> en relisant la running-config, j'ai constaté que les mots de passe console et vty apparaissaient en clair, contrairement à l'<code>enable secret</code>. La commande <code>service password-encryption</code> corrige cette faille.</p>
+
+        <h2>TP2 — VLAN et trunk (Packet Tracer)</h2>
+        <p>Deux commutateurs reliés par leur port Fa0/1, trois PC sur chacun.</p>
+        <table>
+          <tr><th>VLAN</th><th>Nom</th><th>Ports</th></tr>
+          <tr><td>10</td><td>personnels</td><td>Fa0/11 – Fa0/17</td></tr>
+          <tr><td>20</td><td>etudiants</td><td>Fa0/18 – Fa0/24</td></tr>
+          <tr><td>30</td><td>invites</td><td>Fa0/6 – Fa0/10</td></tr>
+          <tr><td>99</td><td>gestion</td><td>Fa0/2 – Fa0/5 (+ VLAN natif du trunk)</td></tr>
+        </table>
+        <pre class="code">SW1(config)# vlan 10
+SW1(config-vlan)# name personnels
+SW1(config)# interface range fa0/11 - 17
+SW1(config-if-range)# switchport mode access
+SW1(config-if-range)# switchport access vlan 10
+SW1(config)# interface fa0/1
+SW1(config-if)# switchport mode trunk
+SW1(config-if)# switchport trunk native vlan 99
+SW1(config)# interface vlan 99
+SW1(config-if)# ip address 172.17.99.11 255.255.255.0</pre>
+        <ul>
+          <li>Les ports inutilisés sont désactivés.</li>
+          <li>Le VLAN 99 sert à l'administration à distance : chaque commutateur y a sa propre adresse IP.</li>
+          <li>Le lien trunk 802.1Q transporte les 4 VLAN sur un seul câble.</li>
+        </ul>
+
+        <h2>Tests</h2>
+        <ul>
+          <li><code>show vlan brief</code> et <code>show interfaces trunk</code> confirment l'affectation des ports et le trunk.</li>
+          <li>Le ping entre les deux commutateurs réussit via le VLAN 99.</li>
+          <li>Deux PC du même VLAN communiquent d'un switch à l'autre. Deux PC de VLAN différents ne se voient pas : la segmentation fonctionne.</li>
+        </ul>
+        <!-- Remplace par une capture : <img src="../assets/vlan-packet-tracer.png" alt="Topologie Packet Tracer"> -->
+        <div class="placeholder">Topologie Packet Tracer et résultat de <code>show vlan brief</code></div>
+
+        <div class="callout">
+          <p><strong>Ce que j'ai appris</strong></p>
+          <p>La différence entre un port access et un port trunk, et l'intérêt des VLAN pour isoler les populations (personnels, étudiants, invités) sans multiplier les câbles. J'ai aussi pris le réflexe de relire la configuration pour repérer les failles, comme les mots de passe en clair.</p>
+        </div>
+      </article>
+    </main>
+
+    <footer id="footer">
+      <div class="container">
+        <p>© <span id="datee"></span> Mathéo Beauval</p>
+        <p class="credit">Modèle d'origine : <a href="https://github.com/CommunityPro/portfolio-html" target="_blank" rel="noopener">CommunityPro</a> (MIT)</p>
+      </div>
+    </footer>
+
+    <script src="../js/script.js"></script>
+  </body>
+</html>

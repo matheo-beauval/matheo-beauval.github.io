@@ -1,0 +1,355 @@
+/* =========================================================
+   utilities.css — éléments réutilisables
+   (boutons, cartes, titres, interrupteur de thème, carte "En bref"…)
+   Basé sur le modèle CommunityPro (MIT), retravaillé.
+   ========================================================= */
+
+.container {
+  max-width: var(--width-medium);
+  margin: 0 auto;
+  padding: 1rem 1.5rem;
+}
+
+/* Lien "Aller au contenu" : caché jusqu'au premier Tab */
+.skip { position: absolute; left: 1rem; top: -4rem; z-index: 50; padding: .6rem 1rem; border-radius: 10px; background: var(--text-color); color: var(--bg-primary); }
+.skip:focus { top: .8rem; }
+/* Anneau de focus clavier, net et sans animation */
+:focus-visible { outline: 2px solid var(--primary-color); outline-offset: 3px; }
+
+/* Texte sélectionné à la souris dans les titres */
+h1::selection, h2::selection { color: #fff; background: var(--primary-color); }
+
+/* ---------- Boutons ---------- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: .5rem;
+  padding: .7rem 1.4rem;
+  border-radius: 10px;
+  font-size: .92rem;
+  font-weight: var(--weight-semibold);
+  transition: background .2s, transform .15s cubic-bezier(.2, .7, .2, 1), border-color .2s, box-shadow .2s;
+  border: 1px solid transparent;
+}
+.btn:hover { transform: translateY(-1px); }            /* le bouton monte d'un cran au survol… */
+.btn:active { transform: translateY(0) scale(.98); }   /* …et s'enfonce au clic */
+.btn .fa-arrow-right { transition: transform .25s cubic-bezier(.2, .7, .2, 1); }
+.btn:hover .fa-arrow-right { transform: translateX(3px); }
+.btn-primary { background: var(--primary-color); color: var(--on-primary); }
+.btn-primary:hover { background: var(--secondary-color); }
+.btn-secondary { background: var(--bg-surface); color: var(--text-color); border-color: var(--border); }
+.btn-secondary:hover { border-color: var(--primary-color); }
+
+/* ---------- Interrupteur clair / sombre ---------- */
+.theme-switch { margin-left: .5rem; }
+#switch { position: absolute; opacity: 0; width: 1px; height: 1px; } /* case cachée mais accessible au clavier */
+.toggle-icons {
+  display: flex; align-items: center; justify-content: center;
+  width: 38px; height: 38px;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: background .2s;
+}
+.toggle-icons:hover { background: var(--tag-bg); }
+#switch:focus-visible + .toggle-icons { outline: 2px solid var(--primary-color); }
+.toggle-icons > img { width: 26px; transition: transform .6s cubic-bezier(.23, 1, .32, 1); }
+/* Thème clair : on montre la lune (pour passer en sombre). Thème sombre : le soleil. */
+.sun { display: none; }
+[data-theme="dark"] .moon { display: none; }
+[data-theme="dark"] .sun { display: block; }
+.toggle-icons:hover > img { transform: rotate(25deg); }
+
+/* ---------- Bloc d'accueil ---------- */
+.header-container {
+  display: grid;
+  grid-template-columns: 1.25fr .75fr;      /* texte à gauche, carte "En bref" à droite */
+  align-items: center;
+  gap: 3rem;
+  min-height: 100vh;
+  padding-top: calc(var(--nav-height) + 2rem);
+  padding-bottom: 3rem;
+}
+.header-container h1 {                     /* ton nom */
+  font-size: clamp(2.6rem, 6.4vw, 4.4rem);
+  font-weight: 600;
+  line-height: 1.05;
+  letter-spacing: -.025em;
+}
+.header-container h2 {                     /* le sous-titre sur deux lignes */
+  font-size: clamp(1.2rem, 2.5vw, 1.55rem);
+  font-weight: 500;
+  color: var(--text-muted);
+  margin: 1rem 0;
+  line-height: 1.35;
+}
+.header-container h2 span { color: var(--primary-color); } /* deuxième ligne en doré */
+.hero-lead { color: var(--text-muted); max-width: 50ch; font-size: 1.05rem; }
+.hero-actions { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 2rem; }
+
+/* Carte "En bref" : chiffres clés, légèrement transparente sur l'aurore */
+.glance {
+  background: color-mix(in srgb, var(--bg-surface) 65%, transparent);
+  backdrop-filter: blur(14px);              /* l'aurore se voit floutée derrière la carte */
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  padding: 1.6rem;
+}
+.glance h3 {
+  font-size: .8125rem;
+  font-weight: 500;
+  color: var(--text-muted);
+  margin-bottom: 1.1rem;
+}
+.glance ul { display: grid; grid-template-columns: 1fr 1fr; gap: 1.1rem; }
+.glance strong {                            /* le grand chiffre */
+  display: block;
+  font-family: var(--font-title);
+  font-size: 2.2rem;
+  font-weight: 600;
+  line-height: 1;
+  color: var(--primary-color);
+}
+.glance li span { font-size: .85rem; color: var(--text-muted); }
+.glance strong { font-variant-numeric: tabular-nums; transform-origin: left bottom; } /* chiffres de même largeur : pas de tremblement pendant le défilement */
+.glance strong.compte-fini { animation: rebond .45s cubic-bezier(.3, 1.8, .5, 1); }
+@keyframes rebond { 40% { transform: scale(1.18); } }
+.glance .status {                           /* ligne "Recherche un stage" en bas de la carte */
+  display: flex; align-items: center; gap: .55rem;
+  margin-top: 1.4rem; padding-top: 1.1rem;
+  border-top: 1px solid var(--border);
+  font-size: .9rem; font-weight: 500;
+}
+.glance .status::before {                   /* pastille dorée */
+  content: "";
+  width: 8px; height: 8px; border-radius: 50%;
+  background: var(--primary-color);
+  box-shadow: 0 0 0 4px var(--tag-bg);
+}
+
+/* ---------- Titres de section ---------- */
+.content-text { margin-bottom: 2.2rem; }
+.content-text h2 {
+  font-size: clamp(1.8rem, 4vw, 2.4rem);
+  font-weight: 600;
+  letter-spacing: -.02em;
+}
+.content-text h2::after {                   /* petit trait doré sous le titre */
+  content: "";
+  display: block;
+  width: 40px; height: 3px;
+  margin: .7rem 0 0;
+  border-radius: 2px;
+  background: var(--primary-color);
+}
+.content-text p { color: var(--text-muted); max-width: 620px; margin: .4rem 0 0; }
+
+/* ---------- Cartes de compétences ---------- */
+.skill-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 1.5rem;
+  box-shadow: var(--shadow);
+}
+.skill-card i {
+  font-size: 1.3rem;
+  color: var(--primary-color);
+  background: var(--tag-bg);
+  width: 46px; height: 46px;
+  display: grid; place-items: center;
+  border-radius: 12px;
+  margin-bottom: 1rem;
+}
+.skill-card h3 { font-size: 1.1rem; margin-bottom: .3rem; }
+.skill-card p { color: var(--text-muted); font-size: 1rem; }
+
+/* Logos des outils utilisés, dans leurs vraies couleurs */
+.tools { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1.1rem; }
+.tools li {
+  display: inline-flex; align-items: center; gap: .45rem;
+  padding: .3rem .65rem .3rem .4rem;
+  border: 1px solid var(--border); border-radius: 99px;
+  background: var(--bg-primary);
+  font-size: .8125rem; font-weight: 500;
+}
+.tools img { width: 20px; height: 20px; object-fit: contain; }
+[data-theme="dark"] .tools li { background: #f2efe8; color: #1c1a17; border-color: transparent; } /* pastille claire : les logos restent lisibles */
+
+/* ---------- Cartes de projets (reprises du modèle) ----------
+   Différence avec le modèle : les infos sont toujours visibles
+   (le modèle les cachait jusqu'au survol, invisible sur téléphone). */
+.card {
+  display: flex; flex-direction: column;
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: var(--shadow);
+  transition: transform .25s, border-color .25s;
+}
+.card:hover { transform: translateY(-2px); border-color: var(--primary-color); }
+
+/* Bandeau illustré en haut de la carte (remplace les captures du modèle).
+   Pour mettre une image : style="background-image:url(assets/mon-image.png)" */
+.card-visual {
+  height: 140px;
+  display: grid; place-items: center;
+  background:
+    radial-gradient(circle at 75% 20%, rgba(217, 164, 65, .45), transparent 60%),
+    radial-gradient(circle at 15% 100%, rgba(196, 98, 74, .30), transparent 55%),
+    linear-gradient(135deg, #2a2418, #141418);
+  background-size: cover;
+  background-position: center;
+}
+.card-visual i { font-size: 2.6rem; color: #f2dfb6; }
+
+.project-info {
+  display: flex; justify-content: space-between; gap: 1rem;
+  padding: 1.1rem 1.2rem 1.3rem;
+  flex: 1;
+}
+.project-bio h3 { font-size: 1.02rem; margin-bottom: .3rem; }
+.project-bio p { color: var(--text-muted); font-size: 1rem; }
+/* Toute la carte est cliquable : le lien de la fiche s'étend sur la carte */
+.card { position: relative; }
+.card-link::after { content: ""; position: absolute; inset: 0; border-radius: 14px; }
+.project-link a {
+  display: grid; place-items: center;
+  width: 36px; height: 36px;
+  border-radius: 10px;
+  color: var(--text-muted);
+  border: 1px solid var(--border);
+  transition: color .2s, border-color .2s;
+}
+.project-link a:hover { color: var(--primary-color); border-color: var(--primary-color); }
+
+/* Étiquettes de technologies */
+.tags { display: flex; flex-wrap: wrap; gap: .35rem; margin-top: .8rem; }
+.tags span, .tp-tag {
+  font-size: .8125rem; font-weight: var(--weight-semibold);
+  padding: .15rem .55rem; border-radius: 99px;
+  background: var(--tag-bg); color: var(--primary-color);
+}
+
+/* ---------- Lignes de fiches TP ---------- */
+.tp-list a {
+  display: flex; align-items: center; gap: 1rem;
+  padding: .95rem 1.2rem;
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  transition: border-color .2s, transform .2s;
+}
+.tp-list a:hover { border-color: var(--primary-color); transform: translateX(4px); }
+.tp-title { flex: 1; font-weight: var(--weight-semibold); }
+.tp-date { font-size: .82rem; color: var(--text-muted); }
+.tp-list .fa-arrow-right { color: var(--primary-color); }
+
+/* =========================================================
+   EFFETS AU SURVOL
+   Seulement sur les appareils avec une souris (hover: hover) :
+   sur téléphone, un "survol" reste bloqué après le toucher.
+   ========================================================= */
+@media (hover: hover) and (pointer: fine) {
+
+  /* --- Liens du menu : trait doré qui se déploie depuis le centre --- */
+  .navbar .nav-link:not(.btn) { position: relative; }
+  .navbar .nav-link:not(.btn)::after {
+    content: "";
+    position: absolute; left: .8rem; right: .8rem; bottom: .2rem;
+    height: 2px; border-radius: 2px;
+    background: var(--primary-color);
+    transform: scaleX(0);                     /* replié au départ… */
+    transition: transform .3s cubic-bezier(.2, .7, .2, 1);
+  }
+  .navbar .nav-link:not(.btn):hover { background: none; }
+  .navbar .nav-link:not(.btn):hover::after,
+  .navbar .nav-link.actif::after { transform: scaleX(1); } /* …déplié au survol */
+
+  /* --- Boutons dorés : une ombre dorée discrète au survol --- */
+  .btn-primary:hover { box-shadow: 0 8px 24px -10px var(--primary-color); }
+  .btn-secondary:hover { color: var(--primary-color); }
+
+  /* --- Halo doré qui suit la souris (position --mx / --my donnée par js/script.js) --- */
+  .card, .skill-card, .glance {
+    background-image: radial-gradient(
+      380px circle at var(--mx, 50%) var(--my, 50%),
+      color-mix(in srgb, var(--primary-color) 14%, transparent),
+      transparent 45%
+    );
+    background-repeat: no-repeat;
+    background-size: 0 0;                     /* invisible tant qu'on ne survole pas */
+  }
+  .card:hover, .skill-card:hover, .glance:hover { background-size: 100% 100%; }
+
+  /* --- Cartes de projets : la carte monte de 2 px, le bandeau se rapproche un peu --- */
+  .card { transition: transform .3s cubic-bezier(.2, .7, .2, 1), border-color .25s, box-shadow .25s; }
+  .card:hover { box-shadow: 0 18px 36px -22px rgba(0, 0, 0, .45); }
+  .card-visual { overflow: hidden; }
+  .card-visual i { transition: transform .5s cubic-bezier(.2, .7, .2, 1), color .3s; }
+  .card:hover .card-visual i { transform: scale(1.06); color: #fff; }
+  .project-link a { transition: color .2s, border-color .2s, background .2s; }
+  .card:hover .project-link a { background: var(--primary-color); border-color: var(--primary-color); color: var(--on-primary); }
+  .tags span { transition: transform .2s; }
+  .card:hover .tags span { transform: translateY(-2px); }
+  .card:hover .tags span:nth-child(2) { transition-delay: .04s; }
+  .card:hover .tags span:nth-child(3) { transition-delay: .08s; }
+
+  /* --- Cartes de compétences : l'icône se remplit de doré et bascule --- */
+  .skill-card { transition: transform .3s cubic-bezier(.2, .7, .2, 1), border-color .25s; }
+  .skill-card:hover { transform: translateY(-2px); border-color: var(--primary-color); }
+  .skill-card i { transition: background .3s, color .3s; }
+  .skill-card:hover i { background: var(--primary-color); color: var(--on-primary); }
+
+  /* --- Carte "En bref" --- */
+  .glance { transition: border-color .3s, transform .4s cubic-bezier(.2, .7, .2, 1); }
+  .glance:hover { border-color: color-mix(in srgb, var(--primary-color) 55%, var(--border)); }
+  .glance li { transition: transform .25s; }
+  .glance li:hover { transform: translateY(-2px); }
+
+  /* --- Lignes de fiches TP : barre dorée à gauche, titre doré, flèche qui avance --- */
+  .tp-list a { position: relative; overflow: hidden; }
+  .tp-list a::before {
+    content: "";
+    position: absolute; left: 0; top: 0; bottom: 0;
+    width: 3px;
+    background: var(--primary-color);
+    transform: scaleY(0);
+    transition: transform .3s cubic-bezier(.2, .7, .2, 1);
+  }
+  .tp-list a:hover::before { transform: scaleY(1); }
+  .tp-title { transition: color .2s; }
+  .tp-list a:hover .tp-title { color: var(--primary-color); }
+  .tp-list .fa-arrow-right { transition: transform .3s cubic-bezier(.2, .7, .2, 1); }
+  .tp-list a:hover .fa-arrow-right { transform: translateX(5px); }
+
+  /* --- Frise du parcours : le point pulse au survol --- */
+  .timeline li::before { transition: box-shadow .3s, transform .3s; }
+  .timeline li:hover::before {
+    transform: scale(1.25);
+    box-shadow: 0 0 0 4px var(--bg-primary), 0 0 0 8px color-mix(in srgb, var(--primary-color) 30%, transparent);
+  }
+
+  /* --- Icônes du pied de page : montent et passent en doré --- */
+  #footer .social a { transition: transform .25s; }
+  #footer .social a:hover { transform: translateY(-2px); }
+  #footer .social a:hover img { opacity: 1; filter: brightness(0) saturate(100%) invert(72%) sepia(52%) saturate(560%) hue-rotate(358deg); }
+
+  /* --- Logo : rappel discret --- */
+  #logo:hover .logo-name { color: var(--primary-color); }
+  .logo-name { transition: color .25s; }
+}
+
+/* Moins d'animations demandées par le visiteur : on coupe les mouvements */
+@media (prefers-reduced-motion: reduce) {
+  .card, .card:hover, .skill-card:hover, .btn, .btn:hover, .btn:active { transform: none !important; }
+}
+
+/* ---------- Écrans étroits ---------- */
+@media (max-width: 860px) {
+  .header-container { grid-template-columns: 1fr; min-height: auto; gap: 2rem; padding-top: calc(var(--nav-height) + 3rem); }
+}
+@media (max-width: 520px) {
+  .tp-date { display: none; }
+  .hero-actions .btn { flex: 1; justify-content: center; white-space: nowrap; padding: .7rem 1rem; font-size: .88rem; }
+}

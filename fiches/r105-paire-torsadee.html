@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Mesure de l'atténuation d'une paire torsadée — Mathéo Beauval</title>
+    <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg" />
+    <script>
+      (function () {
+        var saved = localStorage.getItem("theme");
+        var dark = saved ? saved === "dark" : window.matchMedia("(prefers-color-scheme: dark)").matches;
+        document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
+      })();
+    </script>
+    <link rel="stylesheet" href="https://use.fontawesome.com/releases/v5.15.4/css/all.css" integrity="sha384-DyZ88mC6Up2uqS4h/KRgHuoeGwBcD4Ng9SiP4dIRy0EXTlnuz47vAwmeGwVChigm" crossorigin="anonymous" />
+    <link rel="stylesheet" href="../css/style.css" />
+    <link rel="stylesheet" href="../css/utilities.css" />
+  </head>
+
+  <body>
+    <nav class="navbar">
+      <div class="container">
+        <a id="logo" aria-label="Accueil" href="../index.html"><span class="logo-mark" aria-hidden="true">MB</span><span class="logo-name">Math&eacute;o Beauval</span></a>
+        <ul class="nav-menu">
+          <li><a class="nav-link" href="../index.html#competences">Compétences</a></li>
+          <li><a class="nav-link" href="../index.html#projects">Projets</a></li>
+          <li><a class="nav-link" href="../index.html#tp">Fiches TP</a></li>
+          <li><a class="nav-link" href="../index.html#parcours">Parcours</a></li>
+          <li><a class="nav-link" href="../index.html#contact">Contact</a></li>
+          <li class="theme-switch">
+            <input type="checkbox" id="switch" aria-label="Activer le mode sombre" />
+            <label class="toggle-icons" for="switch">
+              <img class="moon" src="../assets/moon.svg" alt="" />
+              <img class="sun" src="../assets/sun.svg" alt="" />
+            </label>
+          </li>
+        </ul>
+        <button class="hamburger" aria-label="Ouvrir le menu">
+          <span class="bar"></span><span class="bar"></span><span class="bar"></span>
+        </button>
+      </div>
+    </nav>
+
+    <main>
+      <article class="container fiche">
+        <a class="back" href="../index.html#tp"><i class="fas fa-arrow-left"></i> Toutes les fiches TP</a>
+        <h1>Mesure de l'atténuation d'une paire torsadée</h1>
+        <p class="lead">Mesurer à l'oscilloscope comment un câble de 100 m affaiblit un signal quand la fréquence augmente, et en tirer les limites d'un support de transmission.</p>
+
+        <div class="fiche-meta">
+          <div><strong>Module</strong><span>R1.05 — Supports de transmission pour les réseaux</span></div>
+          <div><strong>Date</strong><span>Novembre 2026</span></div>
+          <div><strong>Compétence</strong><span>Connecter</span></div>
+          <div><strong>Outils</strong><span>GBF, oscilloscope, câble de 100 m</span></div>
+        </div>
+
+        <div class="cr-files">
+          <p><i class="fas fa-file-pdf"></i><span><strong>Compte rendu complet</strong><small>Un PDF par séance, avec captures et réponses détaillées</small></span></p>
+          <a class="btn btn-primary" href="../assets/cr/CR_R105_TP2.pdf" target="_blank" rel="noopener">TP2 <i class="fas fa-download"></i></a>
+        </div>
+        <h2>Le montage</h2>
+        <p>Le générateur (GBF) produit une sinusoïde de 2 V crête à crête. Un T BNC envoie le signal à la fois sur la voie 1 de l'oscilloscope (entrée, V1) et dans les 100 m de câble, chargés par une résistance de 100 Ω. La tension aux bornes de la résistance est mesurée sur la voie 2 (sortie, V2).</p>
+        <p>Avant de mesurer, j'ai vérifié le signal aux curseurs : une période de 100 µs, soit bien 10 kHz.</p>
+
+        <h2>Mesures</h2>
+        <pre class="code">A (dB) = 20 × log(V1 / V2)</pre>
+        <table>
+          <tr><th>Fréquence</th><th>V1 (V)</th><th>V2 (V)</th><th>Atténuation (dB)</th></tr>
+          <tr><td>10 kHz</td><td>1,50</td><td>1,25</td><td>1,6</td></tr>
+          <tr><td>100 kHz</td><td>1,50</td><td>1,20</td><td>1,9</td></tr>
+          <tr><td>200 kHz</td><td>1,50</td><td>1,15</td><td>2,3</td></tr>
+          <tr><td>500 kHz</td><td>1,50</td><td>1,05</td><td>3,1</td></tr>
+          <tr><td>1 MHz</td><td>1,50</td><td>1,00</td><td>3,5</td></tr>
+          <tr><td>3 MHz</td><td>1,50</td><td>0,90</td><td>4,4</td></tr>
+          <tr><td>10 MHz</td><td>1,50</td><td>0,75</td><td>6,0</td></tr>
+        </table>
+        <!-- Remplace par une capture : <img src="../assets/attenuation-courbe.png" alt="Courbe d'atténuation"> -->
+        <div class="placeholder">Courbe d'atténuation sur papier semi-logarithmique et captures de l'oscilloscope</div>
+
+        <h2>Analyse</h2>
+        <ul>
+          <li>Même à basse fréquence, il y a une perte d'environ 1,6 dB. Elle vient de la résistance du cuivre : environ 10 Ω par fil, soit 20 Ω aller-retour.</li>
+          <li>L'atténuation augmente avec la fréquence. D'après les valeurs données au-delà de 10 MHz, elle atteint 28 dB à 100 MHz.</li>
+          <li>C'est ce qui limite la longueur des câbles Ethernet (100 m) : plus le débit est élevé, plus les fréquences sont hautes et plus le signal s'affaiblit.</li>
+        </ul>
+
+        <div class="callout">
+          <p><strong>Ce que j'ai appris</strong></p>
+          <p>Utiliser un GBF et un oscilloscope de façon méthodique, calculer une atténuation en décibels et la représenter sur une échelle logarithmique. J'ai compris physiquement pourquoi les normes de câblage imposent des longueurs maximales.</p>
+        </div>
+      </article>
+    </main>
+
+    <footer id="footer">
+      <div class="container">
+        <p>© <span id="datee"></span> Mathéo Beauval</p>
+        <p class="credit">Modèle d'origine : <a href="https://github.com/CommunityPro/portfolio-html" target="_blank" rel="noopener">CommunityPro</a> (MIT)</p>
+      </div>
+    </footer>
+
+    <script src="../js/script.js"></script>
+  </body>
+</html>

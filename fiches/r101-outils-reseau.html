@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Découverte des premiers outils réseau — Mathéo Beauval</title>
+    <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg" />
+    <script>
+      (function () {
+        var saved = localStorage.getItem("theme");
+        var dark = saved ? saved === "dark" : window.matchMedia("(prefers-color-scheme: dark)").matches;
+        document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
+      })();
+    </script>
+    <link rel="stylesheet" href="https://use.fontawesome.com/releases/v5.15.4/css/all.css" integrity="sha384-DyZ88mC6Up2uqS4h/KRgHuoeGwBcD4Ng9SiP4dIRy0EXTlnuz47vAwmeGwVChigm" crossorigin="anonymous" />
+    <link rel="stylesheet" href="../css/style.css" />
+    <link rel="stylesheet" href="../css/utilities.css" />
+  </head>
+
+  <body>
+    <nav class="navbar">
+      <div class="container">
+        <a id="logo" aria-label="Accueil" href="../index.html"><span class="logo-mark" aria-hidden="true">MB</span><span class="logo-name">Math&eacute;o Beauval</span></a>
+        <ul class="nav-menu">
+          <li><a class="nav-link" href="../index.html#competences">Compétences</a></li>
+          <li><a class="nav-link" href="../index.html#projects">Projets</a></li>
+          <li><a class="nav-link" href="../index.html#tp">Fiches TP</a></li>
+          <li><a class="nav-link" href="../index.html#parcours">Parcours</a></li>
+          <li><a class="nav-link" href="../index.html#contact">Contact</a></li>
+          <li class="theme-switch">
+            <input type="checkbox" id="switch" aria-label="Activer le mode sombre" />
+            <label class="toggle-icons" for="switch">
+              <img class="moon" src="../assets/moon.svg" alt="" />
+              <img class="sun" src="../assets/sun.svg" alt="" />
+            </label>
+          </li>
+        </ul>
+        <button class="hamburger" aria-label="Ouvrir le menu">
+          <span class="bar"></span><span class="bar"></span><span class="bar"></span>
+        </button>
+      </div>
+    </nav>
+
+    <main>
+      <article class="container fiche">
+        <a class="back" href="../index.html#tp"><i class="fas fa-arrow-left"></i> Toutes les fiches TP</a>
+        <h1>Découverte des premiers outils réseau</h1>
+        <p class="lead">Analyser la configuration réseau d'un poste Linux, tester la connectivité et suivre le chemin d'un paquet jusqu'à Internet.</p>
+
+        <div class="fiche-meta">
+          <div><strong>Module</strong><span>R1.01 — Initiation aux réseaux informatiques</span></div>
+          <div><strong>Date</strong><span>Novembre 2026</span></div>
+          <div><strong>Compétence</strong><span>Administrer</span></div>
+          <div><strong>Outils</strong><span>ip, ethtool, nmcli, ping, traceroute, mtr</span></div>
+        </div>
+
+        <div class="cr-files">
+          <p><i class="fas fa-file-pdf"></i><span><strong>Compte rendu complet</strong><small>Un PDF par séance, avec captures et réponses détaillées</small></span></p>
+          <a class="btn btn-primary" href="../assets/cr/CR_R101_TP1.pdf" target="_blank" rel="noopener">TP1 <i class="fas fa-download"></i></a>
+        </div>
+        <h2>Analyser la configuration</h2>
+        <p>Sur deux réseaux différents de l'IUT, j'ai relevé l'interface, la vitesse du lien, l'adresse IPv4, le masque, la passerelle et le serveur DNS.</p>
+        <pre class="code">ip a                       # interfaces et adresses
+ip route                   # passerelle par défaut
+sudo ethtool eno1          # vitesse du lien (1000 Mb/s)
+nmcli dev show | grep DNS  # serveur DNS
+curl ifconfig.me           # adresse IP publique</pre>
+        <p>Les adresses du poste sont privées. Sur Internet, tous les postes du département sortent avec une même adresse publique (NAT), attribuée par le registre régional AFRINIC.</p>
+
+        <h2>Tester la connectivité</h2>
+        <table>
+          <tr><th>Destination</th><th>Aller-retour moyen</th><th>Pourquoi</th></tr>
+          <tr><td>127.0.0.1</td><td>0,06 ms</td><td>Boucle locale : le paquet ne sort pas de la machine</td></tr>
+          <tr><td>Machine du réseau local</td><td>0,5 ms</td><td>Un seul commutateur traversé</td></tr>
+          <tr><td>www.example.com</td><td>6,5 ms</td><td>Serveur proche</td></tr>
+          <tr><td>www.orange.fr</td><td>175 ms</td><td>Serveur en métropole : longues liaisons</td></tr>
+        </table>
+        <p>Certains serveurs ne répondent pas au ping : leur pare-feu bloque l'ICMP. Une absence de réponse ne veut donc pas forcément dire que le serveur est éteint.</p>
+
+        <h2>Suivre le chemin d'un paquet</h2>
+        <p><code>traceroute 8.8.8.8</code> montre 8 sauts : les routeurs de l'opérateur réunionnais, puis l'entrée dans le réseau de Google, jusqu'au serveur DNS. <code>mtr</code> combine ping et traceroute en continu, pour repérer à quel saut apparaît une perte ou une latence.</p>
+
+        <h2>Adressage dynamique (DHCP)</h2>
+        <p>Recherche du serveur DHCP dans les journaux système, puis libération et renouvellement de l'adresse avec <code>dhclient</code>.</p>
+
+        <div class="callout">
+          <p><strong>Ce que j'ai appris</strong></p>
+          <p>Sur le plan technique, j'ai appris les commandes de base du diagnostic réseau sous Linux (<code>ip a</code>, <code>ping</code>, <code>traceroute</code>, <code>nslookup</code>) et surtout à les interpréter : relier une latence à la distance, distinguer adresse privée et publique, comprendre le rôle du DHCP et du DNS.</p>
+          <p>C'était mon premier contact avec les réseaux. Au début, j'ai eu du mal avec certaines notions comme le DHCP, le DNS et les commandes Linux, et je me suis senti en difficulté. Mais cela a réveillé ma curiosité et m'a poussé à aller chercher par moi-même. Découvrir les différents outils de Linux m'a plu, car je n'y connaissais rien, et c'est à force d'être curieux que je m'en suis sorti dans cette ressource qui m'a d'abord posé problème.</p>
+        </div>
+      </article>
+    </main>
+
+    <footer id="footer">
+      <div class="container">
+        <p>© <span id="datee"></span> Mathéo Beauval</p>
+        <p class="credit">Modèle d'origine : <a href="https://github.com/CommunityPro/portfolio-html" target="_blank" rel="noopener">CommunityPro</a> (MIT)</p>
+      </div>
+    </footer>
+
+    <script src="../js/script.js"></script>
+  </body>
+</html>

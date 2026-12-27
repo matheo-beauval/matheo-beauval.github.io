@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<!--
+  MODÈLE DE FICHE TP (version 2)
+  1. Copie ce fichier et renomme-le (ex. : tp-dhcp.html)
+  2. Remplace les textes entre [crochets] et les exemples
+  3. Mets tes captures dans assets/ et remplace les blocs "placeholder"
+  4. Ajoute une ligne vers ta fiche dans la section "Fiches TP" de index.html
+-->
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>VLAN et routage inter-VLAN — Mathéo Beauval</title>
+    <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg" />
+    <script>
+      (function () {
+        var saved = localStorage.getItem("theme");
+        var dark = saved ? saved === "dark" : window.matchMedia("(prefers-color-scheme: dark)").matches;
+        document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
+      })();
+    </script>
+    <link rel="stylesheet" href="https://use.fontawesome.com/releases/v5.15.4/css/all.css" integrity="sha384-DyZ88mC6Up2uqS4h/KRgHuoeGwBcD4Ng9SiP4dIRy0EXTlnuz47vAwmeGwVChigm" crossorigin="anonymous" />
+    <!-- "../" = remonter d'un dossier, car cette page est dans fiches/ -->
+    <link rel="stylesheet" href="../css/style.css" />
+    <link rel="stylesheet" href="../css/utilities.css" />
+  </head>
+
+  <body>
+    <nav class="navbar">
+      <div class="container">
+        <a id="logo" aria-label="Accueil" href="../index.html"><span class="logo-mark" aria-hidden="true">MB</span><span class="logo-name">Math&eacute;o Beauval</span></a>
+        <ul class="nav-menu">
+          <li><a class="nav-link" href="../index.html#competences">Compétences</a></li>
+          <li><a class="nav-link" href="../index.html#projects">Projets</a></li>
+          <li><a class="nav-link" href="../index.html#tp">Fiches TP</a></li>
+          <li><a class="nav-link" href="../index.html#parcours">Parcours</a></li>
+          <li><a class="nav-link" href="../index.html#contact">Contact</a></li>
+          <li class="theme-switch">
+            <input type="checkbox" id="switch" aria-label="Activer le mode sombre" />
+            <label class="toggle-icons" for="switch">
+              <img class="moon" src="../assets/moon.svg" alt="" />
+              <img class="sun" src="../assets/sun.svg" alt="" />
+            </label>
+          </li>
+        </ul>
+        <button class="hamburger" aria-label="Ouvrir le menu">
+          <span class="bar"></span><span class="bar"></span><span class="bar"></span>
+        </button>
+      </div>
+    </nav>
+
+    <main>
+      <article class="container fiche">
+        <a class="back" href="../index.html#tp"><i class="fas fa-arrow-left"></i> Toutes les fiches TP</a>
+        <h1>VLAN et routage inter-VLAN</h1>
+        <p class="lead">Segmenter le réseau d'une petite entreprise en 3 VLAN, puis permettre la communication entre eux grâce à un routeur.</p>
+
+        <div class="fiche-meta">
+          <div><strong>Module</strong><span>[R1.xx — Nom]</span></div>
+          <div><strong>Date</strong><span>[Mois 2026]</span></div>
+          <div><strong>Compétence</strong><span>Administrer</span></div>
+          <div><strong>Outils</strong><span>Packet Tracer, Cisco IOS</span></div>
+        </div>
+
+        <h2>Objectif</h2>
+        <p>[Ce que le TP demandait, en 2 ou 3 phrases. Quel problème concret on résout ?]</p>
+
+        <h2>Topologie</h2>
+        <!-- Remplace par : <img src="../assets/tp-vlan-topologie.png" alt="Schéma du réseau"> -->
+        <div class="placeholder">Schéma de la topologie<br /><small>(capture Packet Tracer ou draw.io)</small></div>
+        <table>
+          <tr><th>VLAN</th><th>Nom</th><th>Réseau</th><th>Passerelle</th></tr>
+          <tr><td>10</td><td>Administration</td><td>192.168.10.0/24</td><td>192.168.10.254</td></tr>
+          <tr><td>20</td><td>Production</td><td>192.168.20.0/24</td><td>192.168.20.254</td></tr>
+          <tr><td>30</td><td>Invités</td><td>192.168.30.0/24</td><td>192.168.30.254</td></tr>
+        </table>
+
+        <h2>Mise en œuvre</h2>
+        <p>[Les étapes principales, avec les commandes importantes.]</p>
+        <pre class="code">Switch(config)# vlan 10
+Switch(config-vlan)# name Administration
+Switch(config)# interface fa0/1
+Switch(config-if)# switchport mode access
+Switch(config-if)# switchport access vlan 10
+Switch(config)# interface gi0/1
+Switch(config-if)# switchport mode trunk</pre>
+
+        <h2>Tests et résultats</h2>
+        <p>[Comment tu as vérifié que ça fonctionne : ping, <code>show vlan brief</code>, traceroute…]</p>
+        <div class="placeholder">Capture des tests (ping réussi entre VLAN 10 et VLAN 20)</div>
+
+        <h2>Analyse</h2>
+        <p>[Interprète tes résultats : pourquoi ça marche ? Qu'est-ce qui a échoué au début, et pourquoi ?]</p>
+        <div class="callout">
+          <p><strong>Ce que j'ai appris</strong></p>
+          <p>[Ex. : la différence entre un port access et un port trunk, et pourquoi un routeur est nécessaire entre deux VLAN.]</p>
+        </div>
+
+        <h2>Difficultés et solutions</h2>
+        <ul>
+          <li>[Difficulté rencontrée] → [comment tu l'as résolue]</li>
+        </ul>
+      </article>
+    </main>
+
+    <footer id="footer">
+      <div class="container">
+        <p>© <span id="datee"></span> Mathéo Beauval</p>
+        <p class="credit">Modèle d'origine : <a href="https://github.com/CommunityPro/portfolio-html" target="_blank" rel="noopener">CommunityPro</a> (MIT)</p>
+      </div>
+    </footer>
+
+    <script src="../js/script.js"></script>
+  </body>
+</html>

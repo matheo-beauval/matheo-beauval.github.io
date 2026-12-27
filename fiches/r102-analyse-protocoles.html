@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Analyse de protocoles : ARP, ICMP, TCP et UDP — Mathéo Beauval</title>
+    <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg" />
+    <script>
+      (function () {
+        var saved = localStorage.getItem("theme");
+        var dark = saved ? saved === "dark" : window.matchMedia("(prefers-color-scheme: dark)").matches;
+        document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
+      })();
+    </script>
+    <link rel="stylesheet" href="https://use.fontawesome.com/releases/v5.15.4/css/all.css" integrity="sha384-DyZ88mC6Up2uqS4h/KRgHuoeGwBcD4Ng9SiP4dIRy0EXTlnuz47vAwmeGwVChigm" crossorigin="anonymous" />
+    <link rel="stylesheet" href="../css/style.css" />
+    <link rel="stylesheet" href="../css/utilities.css" />
+  </head>
+
+  <body>
+    <nav class="navbar">
+      <div class="container">
+        <a id="logo" aria-label="Accueil" href="../index.html"><span class="logo-mark" aria-hidden="true">MB</span><span class="logo-name">Math&eacute;o Beauval</span></a>
+        <ul class="nav-menu">
+          <li><a class="nav-link" href="../index.html#competences">Compétences</a></li>
+          <li><a class="nav-link" href="../index.html#projects">Projets</a></li>
+          <li><a class="nav-link" href="../index.html#tp">Fiches TP</a></li>
+          <li><a class="nav-link" href="../index.html#parcours">Parcours</a></li>
+          <li><a class="nav-link" href="../index.html#contact">Contact</a></li>
+          <li class="theme-switch">
+            <input type="checkbox" id="switch" aria-label="Activer le mode sombre" />
+            <label class="toggle-icons" for="switch">
+              <img class="moon" src="../assets/moon.svg" alt="" />
+              <img class="sun" src="../assets/sun.svg" alt="" />
+            </label>
+          </li>
+        </ul>
+        <button class="hamburger" aria-label="Ouvrir le menu">
+          <span class="bar"></span><span class="bar"></span><span class="bar"></span>
+        </button>
+      </div>
+    </nav>
+
+    <main>
+      <article class="container fiche">
+        <a class="back" href="../index.html#tp"><i class="fas fa-arrow-left"></i> Toutes les fiches TP</a>
+        <h1>Analyse de protocoles : ARP, ICMP, TCP et UDP</h1>
+        <p class="lead">Trois TP pour décortiquer, trame par trame avec Wireshark, ce qui se passe réellement quand on fait un ping, qu'on charge une page web ou qu'on interroge un DNS.</p>
+
+        <div class="fiche-meta">
+          <div><strong>Module</strong><span>R1.02 — Principes et architecture des réseaux</span></div>
+          <div><strong>Date</strong><span>Octobre – novembre 2026</span></div>
+          <div><strong>Compétence</strong><span>Administrer · Connecter</span></div>
+          <div><strong>Outils</strong><span>Wireshark, VirtualBox, Debian, Kali</span></div>
+        </div>
+
+        <div class="cr-files">
+          <p><i class="fas fa-file-pdf"></i><span><strong>Compte rendu complet</strong><small>Un PDF par séance, avec captures et réponses détaillées</small></span></p>
+          <a class="btn btn-primary" href="../assets/cr/CR_R102_TP1.pdf" target="_blank" rel="noopener">TP1 <i class="fas fa-download"></i></a>
+          <a class="btn btn-primary" href="../assets/cr/CR_R102_TP2.pdf" target="_blank" rel="noopener">TP2 <i class="fas fa-download"></i></a>
+          <a class="btn btn-primary" href="../assets/cr/CR_R102_TP3.pdf" target="_blank" rel="noopener">TP3 <i class="fas fa-download"></i></a>
+        </div>
+        <h2>TP1 — ARP et ICMP</h2>
+        <p>Lab de deux VM (Debian et Kali) en réseau privé d'hôte VirtualBox. Un simple <code>ping -c1</code> génère 4 trames : 2 ARP puis 2 ICMP.</p>
+        <ul>
+          <li>La requête ARP part en broadcast (<code>ff:ff:ff:ff:ff:ff</code>) : « Who has 192.168.56.102? ». La réponse revient en unicast avec l'adresse MAC.</li>
+          <li>Le champ Type Ethernet vaut <code>0x0806</code> pour ARP.</li>
+          <li>J'ai calculé la taille de la trame : le message ARP (28 octets) est trop court pour le minimum Ethernet de 46 octets, d'où 18 octets de bourrage.</li>
+        </ul>
+        <pre class="code">14 (en-tête Ethernet) + 28 (ARP) + 18 (bourrage) + 4 (FCS) = 64 octets</pre>
+
+        <h2>TP2 — Le champ TTL et la prise d'empreinte</h2>
+        <p>Le TTL est décrémenté de 1 par chaque routeur. Sa valeur de départ dépend du système : 64 pour Linux, 128 pour Windows, 255 pour un équipement réseau.</p>
+        <ul>
+          <li>Un ping vers un voisin du réseau local revient avec un TTL de 64 : aucun routeur traversé, les machines communiquent via le switch.</li>
+          <li>Un ping vers <code>8.8.8.8</code> revient avec un TTL de 118. En partant de 128, j'en déduis que la réponse a traversé 10 routeurs.</li>
+          <li>Rien qu'avec le TTL, on peut deviner la famille de système d'une machine : c'est le principe de la prise d'empreinte (fingerprinting).</li>
+        </ul>
+
+        <h2>TP3 — TCP et UDP</h2>
+        <p>Capture d'un <code>wget http://www.example.com</code> puis d'un <code>nslookup</code>.</p>
+        <table>
+          <tr><th>Protocole</th><th>Taille de l'en-tête</th></tr>
+          <tr><td>Ethernet II</td><td>14 octets</td></tr>
+          <tr><td>IPv4</td><td>20 octets</td></tr>
+          <tr><td>TCP</td><td>32 octets</td></tr>
+        </table>
+        <ul>
+          <li>Données HTTP maximales dans une trame : 1500 − 20 − 32 = <strong>1448 octets</strong>.</li>
+          <li>Diagramme des échanges TCP en 3 phases : connexion (SYN, SYN-ACK, ACK), échange de données, puis fermeture (FIN-ACK, ACK).</li>
+          <li>Le DNS passe par UDP vers le port 53, sans aucune phase d'ouverture ni de fermeture : UDP est un protocole non connecté.</li>
+        </ul>
+        <figure class="fiche-figure">
+          <img src="../assets/tcp-diagramme.png" alt="Diagramme de séquencement TCP entre le client et le serveur web : connexion (SYN, SYN-ACK, ACK), échange de données (GET index.html), puis déconnexion (FIN-ACK, ACK)" loading="lazy" />
+          <figcaption>Diagramme de séquencement TCP réalisé à partir de ma capture Wireshark : connexion, échange de données, puis déconnexion.</figcaption>
+        </figure>
+
+        <div class="callout">
+          <p><strong>Ce que j'ai appris</strong></p>
+          <p>Lire une trame octet par octet m'a fait comprendre concrètement l'encapsulation (Ethernet → IP → TCP/UDP → application). Je sais maintenant utiliser Wireshark et ses filtres pour diagnostiquer un échange, et tirer des conclusions d'un simple champ comme le TTL.</p>
+        </div>
+      </article>
+    </main>
+
+    <footer id="footer">
+      <div class="container">
+        <p>© <span id="datee"></span> Mathéo Beauval</p>
+        <p class="credit">Modèle d'origine : <a href="https://github.com/CommunityPro/portfolio-html" target="_blank" rel="noopener">CommunityPro</a> (MIT)</p>
+      </div>
+    </footer>
+
+    <script src="../js/script.js"></script>
+  </body>
+</html>

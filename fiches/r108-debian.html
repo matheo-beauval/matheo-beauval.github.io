@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Administration Linux (Debian) : fiche de l'évaluation TP — Mathéo Beauval</title>
+    <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg" />
+    <script>
+      (function () {
+        var saved = localStorage.getItem("theme");
+        var dark = saved ? saved === "dark" : window.matchMedia("(prefers-color-scheme: dark)").matches;
+        document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
+      })();
+    </script>
+    <link rel="stylesheet" href="https://use.fontawesome.com/releases/v5.15.4/css/all.css" integrity="sha384-DyZ88mC6Up2uqS4h/KRgHuoeGwBcD4Ng9SiP4dIRy0EXTlnuz47vAwmeGwVChigm" crossorigin="anonymous" />
+    <link rel="stylesheet" href="../css/style.css" />
+    <link rel="stylesheet" href="../css/utilities.css" />
+  </head>
+
+  <body>
+    <nav class="navbar">
+      <div class="container">
+        <a id="logo" aria-label="Accueil" href="../index.html"><span class="logo-mark" aria-hidden="true">MB</span><span class="logo-name">Math&eacute;o Beauval</span></a>
+        <ul class="nav-menu">
+          <li><a class="nav-link" href="../index.html#competences">Compétences</a></li>
+          <li><a class="nav-link" href="../index.html#projects">Projets</a></li>
+          <li><a class="nav-link" href="../index.html#tp">Fiches TP</a></li>
+          <li><a class="nav-link" href="../index.html#parcours">Parcours</a></li>
+          <li><a class="nav-link" href="../index.html#contact">Contact</a></li>
+          <li class="theme-switch">
+            <input type="checkbox" id="switch" aria-label="Activer le mode sombre" />
+            <label class="toggle-icons" for="switch">
+              <img class="moon" src="../assets/moon.svg" alt="" />
+              <img class="sun" src="../assets/sun.svg" alt="" />
+            </label>
+          </li>
+        </ul>
+        <button class="hamburger" aria-label="Ouvrir le menu">
+          <span class="bar"></span><span class="bar"></span><span class="bar"></span>
+        </button>
+      </div>
+    </nav>
+
+    <main>
+      <article class="container fiche">
+        <a class="back" href="../index.html#tp"><i class="fas fa-arrow-left"></i> Toutes les fiches TP</a>
+        <h1>Administration Linux (Debian) : fiche de l'évaluation TP</h1>
+        <p class="lead">Pour préparer l'évaluation pratique de R1.08, j'ai rassemblé en une seule fiche tout ce qu'il faut savoir faire sur un serveur Debian : comptes, droits, serveur web, scripts, avec les commandes de vérification à capturer.</p>
+
+        <div class="fiche-meta">
+          <div><strong>Module</strong><span>R1.08 — Bases des systèmes d'exploitation</span></div>
+          <div><strong>Date</strong><span>Décembre 2026</span></div>
+          <div><strong>Compétence</strong><span>Administrer</span></div>
+          <div><strong>Outils</strong><span>Debian, Bash, Apache, PHP, ACL</span></div>
+        </div>
+
+        <div class="cr-files">
+          <p><i class="fas fa-file-pdf"></i><span><strong>Fiche complète</strong><small>17 pages : tableaux de commandes, notions et dépannage</small></span></p>
+          <a class="btn btn-primary" href="../assets/cr/CR_R108_TP_Debian.pdf" target="_blank" rel="noopener">Fiche Debian <i class="fas fa-download"></i></a>
+        </div>
+
+        <h2>Ce que couvre la fiche</h2>
+        <table>
+          <tr><th>Thème</th><th>Exemples</th></tr>
+          <tr><td>Système et réseau</td><td><code>lsblk</code>, <code>df -h</code>, <code>ip a</code>, IP statique dans <code>/etc/network/interfaces</code>, <code>apt</code></td></tr>
+          <tr><td>Utilisateurs et groupes</td><td><code>adduser</code>, <code>usermod -aG</code>, lecture de <code>id</code> et de <code>/etc/passwd</code></td></tr>
+          <tr><td>Permissions</td><td>octal et symbolique, <code>chown</code>, setgid, sticky bit, ACL avec <code>setfacl</code></td></tr>
+          <tr><td>Serveur web</td><td>Apache + PHP, <code>systemctl</code>, arborescence <code>/var/www/html</code></td></tr>
+          <tr><td>Outils d'admin</td><td><code>wget</code>, liens symboliques, <code>tree</code>, alias et PATH</td></tr>
+          <tr><td>Scripts Bash</td><td>variables, dates, conditions, boucles, sauvegarde datée</td></tr>
+        </table>
+
+        <h2>Le déroulé de l'évaluation</h2>
+        <p>La dernière partie enchaîne toutes les étapes du sujet dans l'ordre, chacune suivie de sa commande de preuve :</p>
+        <pre class="code">sudo groupadd web
+sudo useradd -m -s /bin/bash alice
+sudo usermod -aG web alice
+id alice                                   # vérif
+sudo apt install -y apache2 php libapache2-mod-php tree
+sudo mkdir -p /var/www/html/monsite/{css,img,js}
+sudo chown -R www-data:web /var/www/html/monsite
+sudo find /var/www/html/monsite -type d -exec chmod 775 {} \;
+sudo find /var/www/html/monsite -type f -exec chmod 664 {} \;
+tree -pug /var/www/html/monsite            # vérif</pre>
+
+        <h2>Les pièges à connaître</h2>
+        <ul>
+          <li><code>usermod -G</code> sans <code>-a</code> remplace tous les groupes secondaires.</li>
+          <li><code>sudo echo … &gt; fichier</code> échoue : la redirection n'est pas faite en root, il faut passer par <code>| sudo tee</code>.</li>
+          <li><code>chmod -R 644</code> sur un dossier retire le droit d'entrer dans les sous-dossiers : utiliser <code>find -type d</code> / <code>-type f</code>.</li>
+          <li>Une erreur 403 vient souvent d'un dossier sans <code>x</code> ou d'un fichier sans <code>r</code>.</li>
+        </ul>
+
+        <div class="callout">
+          <p><strong>Ce que j'ai appris</strong></p>
+          <p>Rédiger cette fiche m'a obligé à comprendre chaque commande au lieu de les recopier : comment Linux choisit entre propriétaire, groupe et autres, le rôle du masque dans les ACL, et l'habitude de prouver chaque étape par une commande de vérification.</p>
+        </div>
+      </article>
+    </main>
+
+    <footer id="footer">
+      <div class="container">
+        <p>© <span id="datee"></span> Mathéo Beauval</p>
+        <p class="credit">Modèle d'origine : <a href="https://github.com/CommunityPro/portfolio-html" target="_blank" rel="noopener">CommunityPro</a> (MIT)</p>
+      </div>
+    </footer>
+
+    <script src="../js/script.js"></script>
+  </body>
+</html>

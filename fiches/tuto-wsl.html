@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Tutoriel : installer WSL sur Windows — Mathéo Beauval</title>
+    <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg" />
+    <script>
+      (function () {
+        var saved = localStorage.getItem("theme");
+        var dark = saved ? saved === "dark" : window.matchMedia("(prefers-color-scheme: dark)").matches;
+        document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
+      })();
+    </script>
+    <link rel="stylesheet" href="https://use.fontawesome.com/releases/v5.15.4/css/all.css" integrity="sha384-DyZ88mC6Up2uqS4h/KRgHuoeGwBcD4Ng9SiP4dIRy0EXTlnuz47vAwmeGwVChigm" crossorigin="anonymous" />
+    <link rel="stylesheet" href="../css/style.css" />
+    <link rel="stylesheet" href="../css/utilities.css" />
+  </head>
+
+  <body>
+    <nav class="navbar">
+      <div class="container">
+        <a id="logo" aria-label="Accueil" href="../index.html"><span class="logo-mark" aria-hidden="true">MB</span><span class="logo-name">Math&eacute;o Beauval</span></a>
+        <ul class="nav-menu">
+          <li><a class="nav-link" href="../index.html#competences">Compétences</a></li>
+          <li><a class="nav-link" href="../index.html#projects">Projets</a></li>
+          <li><a class="nav-link" href="../index.html#tp">Fiches TP</a></li>
+          <li><a class="nav-link" href="../index.html#parcours">Parcours</a></li>
+          <li><a class="nav-link" href="../index.html#contact">Contact</a></li>
+          <li class="theme-switch">
+            <input type="checkbox" id="switch" aria-label="Activer le mode sombre" />
+            <label class="toggle-icons" for="switch">
+              <img class="moon" src="../assets/moon.svg" alt="" />
+              <img class="sun" src="../assets/sun.svg" alt="" />
+            </label>
+          </li>
+        </ul>
+        <button class="hamburger" aria-label="Ouvrir le menu">
+          <span class="bar"></span><span class="bar"></span><span class="bar"></span>
+        </button>
+      </div>
+    </nav>
+
+    <main>
+      <article class="container fiche">
+        <a class="back" href="../index.html#tp"><i class="fas fa-arrow-left"></i> Toutes les fiches TP</a>
+        <h1>Tutoriel : installer WSL sur Windows</h1>
+        <p class="lead">Un guide pour débutants qui permet d'avoir un vrai terminal Linux (Ubuntu) sous Windows, sans machine virtuelle ni double démarrage.</p>
+
+        <div class="fiche-meta">
+          <div><strong>Module</strong><span>R1.11 — Communication professionnelle</span></div>
+          <div><strong>Date</strong><span>Novembre 2026</span></div>
+          <div><strong>Type</strong><span>Document technique</span></div>
+          <div><strong>Outils</strong><span>WSL 2, Ubuntu, Terminal Windows</span></div>
+        </div>
+
+        <div class="cr-files">
+          <p><i class="fas fa-file-pdf"></i><span><strong>Document complet</strong><small>Un PDF par séance, avec captures et réponses détaillées</small></span></p>
+          <a class="btn btn-primary" href="../assets/cr/Guide_WSL.pdf" target="_blank" rel="noopener">Guide <i class="fas fa-download"></i></a>
+        </div>
+        <h2>Pourquoi ce guide</h2>
+        <p>En R&amp;T, la plupart des TP se font sous Linux. Beaucoup d'étudiants ont un PC personnel sous Windows. WSL 2 leur permet d'utiliser les mêmes commandes chez eux qu'en salle de TP.</p>
+        <p>Pour structurer le document, j'ai choisi la méthode <strong>QQOQCP</strong> (Qui, Quoi, Où, Quand, Comment, Pourquoi) : un débutant y trouve toutes les réponses, sans répétition.</p>
+
+        <h2>Les étapes</h2>
+        <ol style="list-style: decimal; padding-left: 1.3rem;">
+          <li>Activer <em>Plateforme de machine virtuelle</em> et <em>Sous-système Windows pour Linux</em> dans les fonctionnalités Windows, puis redémarrer.</li>
+          <li>Vérifier que WSL est en version 2, puis le mettre à jour.</li>
+          <li>Installer Ubuntu depuis le Microsoft Store.</li>
+          <li>Au premier lancement, créer son utilisateur Linux.</li>
+        </ol>
+        <pre class="code">wsl --status    # la version par défaut doit être 2
+wsl --update    # met WSL à jour
+ip a            # dans Ubuntu : adresse IP sur le réseau virtuel (NAT)</pre>
+
+        <h2>Prérequis</h2>
+        <ul>
+          <li>Windows 10 version 2004 ou plus (build 19041+), ou Windows 11.</li>
+          <li>Virtualisation activée dans le BIOS/UEFI.</li>
+          <li>Un compte administrateur et une connexion Internet. Compter environ 15 minutes, redémarrage compris.</li>
+        </ul>
+        <!-- Remplace par une capture : <img src="../assets/wsl-status.png" alt="wsl --status"> -->
+        <div class="placeholder">Capture de <code>wsl --status</code> dans le Terminal</div>
+
+        <div class="callout">
+          <p><strong>Ce que j'ai appris</strong></p>
+          <p>Écrire pour quelqu'un qui ne sait pas encore : choisir une structure adaptée au lecteur, une étape par action, et une capture pour chaque point délicat. C'est aussi une compétence du métier : documenter une procédure pour ses collègues.</p>
+        </div>
+      </article>
+    </main>
+
+    <footer id="footer">
+      <div class="container">
+        <p>© <span id="datee"></span> Mathéo Beauval</p>
+        <p class="credit">Modèle d'origine : <a href="https://github.com/CommunityPro/portfolio-html" target="_blank" rel="noopener">CommunityPro</a> (MIT)</p>
+      </div>
+    </footer>
+
+    <script src="../js/script.js"></script>
+  </body>
+</html>

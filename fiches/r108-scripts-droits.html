@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Linux : scripts Bash, droits d'accès et ACL — Mathéo Beauval</title>
+    <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg" />
+    <script>
+      (function () {
+        var saved = localStorage.getItem("theme");
+        var dark = saved ? saved === "dark" : window.matchMedia("(prefers-color-scheme: dark)").matches;
+        document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
+      })();
+    </script>
+    <link rel="stylesheet" href="https://use.fontawesome.com/releases/v5.15.4/css/all.css" integrity="sha384-DyZ88mC6Up2uqS4h/KRgHuoeGwBcD4Ng9SiP4dIRy0EXTlnuz47vAwmeGwVChigm" crossorigin="anonymous" />
+    <link rel="stylesheet" href="../css/style.css" />
+    <link rel="stylesheet" href="../css/utilities.css" />
+  </head>
+
+  <body>
+    <nav class="navbar">
+      <div class="container">
+        <a id="logo" aria-label="Accueil" href="../index.html"><span class="logo-mark" aria-hidden="true">MB</span><span class="logo-name">Math&eacute;o Beauval</span></a>
+        <ul class="nav-menu">
+          <li><a class="nav-link" href="../index.html#competences">Compétences</a></li>
+          <li><a class="nav-link" href="../index.html#projects">Projets</a></li>
+          <li><a class="nav-link" href="../index.html#tp">Fiches TP</a></li>
+          <li><a class="nav-link" href="../index.html#parcours">Parcours</a></li>
+          <li><a class="nav-link" href="../index.html#contact">Contact</a></li>
+          <li class="theme-switch">
+            <input type="checkbox" id="switch" aria-label="Activer le mode sombre" />
+            <label class="toggle-icons" for="switch">
+              <img class="moon" src="../assets/moon.svg" alt="" />
+              <img class="sun" src="../assets/sun.svg" alt="" />
+            </label>
+          </li>
+        </ul>
+        <button class="hamburger" aria-label="Ouvrir le menu">
+          <span class="bar"></span><span class="bar"></span><span class="bar"></span>
+        </button>
+      </div>
+    </nav>
+
+    <main>
+      <article class="container fiche">
+        <a class="back" href="../index.html#tp"><i class="fas fa-arrow-left"></i> Toutes les fiches TP</a>
+        <h1>Linux : scripts Bash, droits d'accès et ACL</h1>
+        <p class="lead">Écrire des scripts Bash robustes, puis administrer utilisateurs, groupes et permissions selon le principe du moindre privilège.</p>
+
+        <div class="fiche-meta">
+          <div><strong>Module</strong><span>R1.08 — Bases des systèmes d'exploitation</span></div>
+          <div><strong>Date</strong><span>Octobre – novembre 2026</span></div>
+          <div><strong>Compétence</strong><span>Administrer · Programmer</span></div>
+          <div><strong>Outils</strong><span>Debian 13, Bash, chmod, setfacl, NTFS</span></div>
+        </div>
+
+        <div class="cr-files">
+          <p><i class="fas fa-file-pdf"></i><span><strong>Compte rendu complet</strong><small>Un PDF par séance, avec captures et réponses détaillées</small></span></p>
+          <a class="btn btn-primary" href="../assets/cr/CR_R108_TD2.pdf" target="_blank" rel="noopener">TD2 <i class="fas fa-download"></i></a>
+          <a class="btn btn-primary" href="../assets/cr/CR_R108_TD3.pdf" target="_blank" rel="noopener">TD3 <i class="fas fa-download"></i></a>
+          <a class="btn btn-primary" href="../assets/cr/CR_R108_TD4.pdf" target="_blank" rel="noopener">TD4 <i class="fas fa-download"></i></a>
+        </div>
+        <h2>TD2 — Scripts Bash</h2>
+        <ul>
+          <li><strong>trap</strong> : protéger une portion de script contre les signaux SIGINT (Ctrl+C), SIGQUIT et SIGTERM, puis restaurer le comportement par défaut.</li>
+          <li>Vérifier que le script est lancé en root avec <code>id -u</code>, sinon sortir avec le code 1.</li>
+          <li>Générer un mot de passe aléatoire et analyser les options d'un script avec <code>getopt</code>.</li>
+        </ul>
+        <pre class="code">#!/bin/bash
+REP_TMP=/tmp/$$                   # $$ = PID du script
+mkdir -p "$REP_TMP"
+trap '' SIGINT SIGQUIT SIGTERM    # ignorer les signaux 2, 3 et 15
+in_interrup_v0                    # portion protégée
+trap - SIGINT SIGQUIT SIGTERM     # retour au comportement par défaut</pre>
+        <p><strong>Preuve :</strong> les trois signaux envoyés pendant l'exécution n'interrompent pas la fonction (code retour 0). Le contre-test sans <code>trap</code> est tué immédiatement avec le code 143 (128 + 15).</p>
+
+        <h2>TD3 — Droits d'accès Linux et Windows</h2>
+        <ul>
+          <li>Création de 3 groupes (BUT1, BUT2, BUT3) et de 6 utilisateurs.</li>
+          <li>Répertoires personnels en <code>700</code> : personne d'autre ne peut y lire.</li>
+          <li>Espaces collectifs par groupe avec le bit <strong>SGID</strong>, pour que les fichiers créés héritent du groupe.</li>
+          <li>Mise en place équivalente sous Windows avec les autorisations NTFS.</li>
+        </ul>
+
+        <h2>TD4 — Les ACL POSIX</h2>
+        <p>Besoin : donner accès à un dossier à un utilisateur de BUT1, un de BUT2 et à tout le groupe BUT3, et à personne d'autre. Un fichier n'a qu'un seul groupe propriétaire : seules les ACL nommées permettent ça proprement.</p>
+        <pre class="code">chmod 700 projet1                     # d'abord : personne n'entre
+setfacl -m u:etu1:rwx projet1         # puis on ouvre aux bons comptes
+setfacl -m u:etu3:rwx projet1
+setfacl -m g:BUT3:rwx projet1
+setfacl -d -m g:BUT3:rwx projet1      # ACL par défaut pour les nouveaux fichiers
+getfacl projet1</pre>
+        <ul>
+          <li>Le <strong>masque</strong> limite les droits effectifs : avec <code>user:rt:rwx</code> et un masque <code>r-x</code>, rt n'a que <code>r-x</code>.</li>
+          <li>Les entrées <code>default:</code> ne s'appliquent qu'aux fichiers créés ensuite, pas aux fichiers déjà présents.</li>
+        </ul>
+
+        <div class="callout">
+          <p><strong>Ce que j'ai appris</strong></p>
+          <p>Le principe du moindre privilège : on ferme tout, puis on ouvre uniquement à qui en a besoin. J'ai aussi appris à prouver qu'un script fonctionne avec un contre-test, et à choisir le bon outil (droits Unix, SGID ou ACL) selon le besoin.</p>
+        </div>
+      </article>
+    </main>
+
+    <footer id="footer">
+      <div class="container">
+        <p>© <span id="datee"></span> Mathéo Beauval</p>
+        <p class="credit">Modèle d'origine : <a href="https://github.com/CommunityPro/portfolio-html" target="_blank" rel="noopener">CommunityPro</a> (MIT)</p>
+      </div>
+    </footer>
+
+    <script src="../js/script.js"></script>
+  </body>
+</html>

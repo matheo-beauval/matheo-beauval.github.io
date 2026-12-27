@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SAÉ 1.02 : Raspberry Pi et service DHCP — Mathéo Beauval</title>
+    <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg" />
+    <script>
+      (function () {
+        var saved = localStorage.getItem("theme");
+        var dark = saved ? saved === "dark" : window.matchMedia("(prefers-color-scheme: dark)").matches;
+        document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
+      })();
+    </script>
+    <link rel="stylesheet" href="https://use.fontawesome.com/releases/v5.15.4/css/all.css" integrity="sha384-DyZ88mC6Up2uqS4h/KRgHuoeGwBcD4Ng9SiP4dIRy0EXTlnuz47vAwmeGwVChigm" crossorigin="anonymous" />
+    <link rel="stylesheet" href="../css/style.css" />
+    <link rel="stylesheet" href="../css/utilities.css" />
+  </head>
+
+  <body>
+    <nav class="navbar">
+      <div class="container">
+        <a id="logo" aria-label="Accueil" href="../index.html"><span class="logo-mark" aria-hidden="true">MB</span><span class="logo-name">Math&eacute;o Beauval</span></a>
+        <ul class="nav-menu">
+          <li><a class="nav-link" href="../index.html#competences">Compétences</a></li>
+          <li><a class="nav-link" href="../index.html#projects">Projets</a></li>
+          <li><a class="nav-link" href="../index.html#tp">Fiches TP</a></li>
+          <li><a class="nav-link" href="../index.html#parcours">Parcours</a></li>
+          <li><a class="nav-link" href="../index.html#contact">Contact</a></li>
+          <li class="theme-switch">
+            <input type="checkbox" id="switch" aria-label="Activer le mode sombre" />
+            <label class="toggle-icons" for="switch">
+              <img class="moon" src="../assets/moon.svg" alt="" />
+              <img class="sun" src="../assets/sun.svg" alt="" />
+            </label>
+          </li>
+        </ul>
+        <button class="hamburger" aria-label="Ouvrir le menu">
+          <span class="bar"></span><span class="bar"></span><span class="bar"></span>
+        </button>
+      </div>
+    </nav>
+
+    <main>
+      <article class="container fiche">
+        <a class="back" href="../index.html#projects"><i class="fas fa-arrow-left"></i> Tous les projets</a>
+        <h1>SAÉ 1.02 : Raspberry Pi et service DHCP</h1>
+        <p class="lead">Préparer une carte Raspberry Pi de façon sécurisée, puis observer en direct comment un serveur DHCP attribue une adresse IP à une machine qui rejoint le réseau.</p>
+
+        <div class="fiche-meta">
+          <div><strong>Type</strong><span>SAÉ — projet</span></div>
+          <div><strong>Date</strong><span>Novembre 2026</span></div>
+          <div><strong>Compétence</strong><span>Administrer</span></div>
+          <div><strong>Outils</strong><span>Raspberry Pi, isc-dhcp-server, Wireshark, VirtualBox</span></div>
+        </div>
+
+        <div class="cr-files">
+          <p><i class="fas fa-file-pdf"></i><span><strong>Compte rendu complet</strong><small>Un PDF par séance, avec captures et réponses détaillées</small></span></p>
+          <a class="btn btn-primary" href="../assets/cr/CR_SAE102_TP1.pdf" target="_blank" rel="noopener">TP1 <i class="fas fa-download"></i></a>
+          <a class="btn btn-primary" href="../assets/cr/CR_SAE102_TP2.pdf" target="_blank" rel="noopener">TP2 <i class="fas fa-download"></i></a>
+        </div>
+        <h2>Préparer la Raspberry Pi</h2>
+        <ul>
+          <li>Installation de Raspberry Pi OS 64 bits (basé sur Debian) avec Raspberry Pi Imager.</li>
+          <li>Bonnes pratiques de sécurité dès l'installation : nom d'hôte personnalisé, utilisateur et mot de passe personnels au lieu du couple par défaut <code>pi / raspberry</code>, serveur SSH activé pour l'administrer à distance.</li>
+          <li>Vérification avec <code>ip -c a</code> : l'interface <code>eth0</code> est DOWN tant que le câble n'est pas branché, et elle est configurée en DHCP.</li>
+          <li>Arrêt propre avec <code>shutdown</code> : la carte sera ensuite administrée uniquement par le réseau.</li>
+        </ul>
+
+        <h2>Observer le DHCP</h2>
+        <p>Un serveur DHCP (VM Debian avec <code>isc-dhcp-server</code>) distribue les adresses du réseau 172.18.1.0/24, dans la plage .11 à .20.</p>
+        <pre class="code">sudo service isc-dhcp-server status   # le service est actif (running)
+sudo journalctl -f                    # journal système en temps réel
+# + Wireshark sur l'interface du serveur</pre>
+        <ul>
+          <li>Le premier client obtient 172.18.1.14/24 : c'est conforme au fichier <code>/etc/dhcp/dhcpd.conf</code> (plage et passerelle).</li>
+          <li>Quand la Raspberry Pi est branchée, on voit l'échange DHCP à la fois dans Wireshark et dans le journal du serveur.</li>
+        </ul>
+        <pre class="code">Client                       Serveur DHCP
+  | --- DISCOVER (broadcast) ---&gt; |
+  | &lt;-- OFFER ------------------- |
+  | --- REQUEST ----------------&gt; |
+  | &lt;-- ACK --------------------- |   adresse attribuée</pre>
+        <!-- Remplace par une capture : <img src="../assets/sae102-dhcp.png" alt="Capture Wireshark DHCP"> -->
+        <div class="placeholder">Wireshark et journal du serveur pendant l'échange DHCP</div>
+
+        <div class="callout">
+          <p><strong>Ce que j'ai appris</strong></p>
+          <p>Le fonctionnement du DHCP, observé à la fois côté réseau (Wireshark) et côté système (journaux du serveur). J'ai aussi pris le réflexe de sécuriser une machine dès son installation : pas d'identifiants par défaut, administration à distance en SSH.</p>
+        </div>
+      </article>
+    </main>
+
+    <footer id="footer">
+      <div class="container">
+        <p>© <span id="datee"></span> Mathéo Beauval</p>
+        <p class="credit">Modèle d'origine : <a href="https://github.com/CommunityPro/portfolio-html" target="_blank" rel="noopener">CommunityPro</a> (MIT)</p>
+      </div>
+    </footer>
+
+    <script src="../js/script.js"></script>
+  </body>
+</html>

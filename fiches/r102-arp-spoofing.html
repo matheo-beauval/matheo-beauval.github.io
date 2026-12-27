@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ARP Spoofing : attaque de l'homme du milieu — Mathéo Beauval</title>
+    <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg" />
+    <script>
+      (function () {
+        var saved = localStorage.getItem("theme");
+        var dark = saved ? saved === "dark" : window.matchMedia("(prefers-color-scheme: dark)").matches;
+        document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
+      })();
+    </script>
+    <link rel="stylesheet" href="https://use.fontawesome.com/releases/v5.15.4/css/all.css" integrity="sha384-DyZ88mC6Up2uqS4h/KRgHuoeGwBcD4Ng9SiP4dIRy0EXTlnuz47vAwmeGwVChigm" crossorigin="anonymous" />
+    <link rel="stylesheet" href="../css/style.css" />
+    <link rel="stylesheet" href="../css/utilities.css" />
+  </head>
+
+  <body>
+    <nav class="navbar">
+      <div class="container">
+        <a id="logo" aria-label="Accueil" href="../index.html"><span class="logo-mark" aria-hidden="true">MB</span><span class="logo-name">Math&eacute;o Beauval</span></a>
+        <ul class="nav-menu">
+          <li><a class="nav-link" href="../index.html#competences">Compétences</a></li>
+          <li><a class="nav-link" href="../index.html#projects">Projets</a></li>
+          <li><a class="nav-link" href="../index.html#tp">Fiches TP</a></li>
+          <li><a class="nav-link" href="../index.html#parcours">Parcours</a></li>
+          <li><a class="nav-link" href="../index.html#contact">Contact</a></li>
+          <li class="theme-switch">
+            <input type="checkbox" id="switch" aria-label="Activer le mode sombre" />
+            <label class="toggle-icons" for="switch">
+              <img class="moon" src="../assets/moon.svg" alt="" />
+              <img class="sun" src="../assets/sun.svg" alt="" />
+            </label>
+          </li>
+        </ul>
+        <button class="hamburger" aria-label="Ouvrir le menu">
+          <span class="bar"></span><span class="bar"></span><span class="bar"></span>
+        </button>
+      </div>
+    </nav>
+
+    <main>
+      <article class="container fiche">
+        <a class="back" href="../index.html#tp"><i class="fas fa-arrow-left"></i> Toutes les fiches TP</a>
+        <h1>ARP Spoofing : attaque de l'homme du milieu</h1>
+        <p class="lead">Réaliser une attaque MITM en empoisonnant les tables ARP, la prouver avec Wireshark et traceroute, puis proposer les contre-mesures.</p>
+
+        <div class="fiche-meta">
+          <div><strong>Module</strong><span>R1.02 — Principes et architecture des réseaux</span></div>
+          <div><strong>Date</strong><span>Novembre 2026</span></div>
+          <div><strong>Compétence</strong><span>Administrer · Sécurité</span></div>
+          <div><strong>Outils</strong><span>Kali Linux, arpspoof, Wireshark, traceroute</span></div>
+        </div>
+
+        <div class="cr-files">
+          <p><i class="fas fa-file-pdf"></i><span><strong>Compte rendu complet</strong><small>Un PDF par séance, avec captures et réponses détaillées</small></span></p>
+          <a class="btn btn-primary" href="../assets/cr/CR_R102_TP4.pdf" target="_blank" rel="noopener">TP4 <i class="fas fa-download"></i></a>
+        </div>
+        <h2>Objectif</h2>
+        <p>Comprendre pourquoi le protocole ARP est vulnérable : il accepte n'importe quelle réponse, même non sollicitée. En l'exploitant, un attaquant se place entre une victime et sa passerelle et voit passer tout son trafic.</p>
+
+        <h2>Le lab</h2>
+        <table>
+          <tr><th>Rôle</th><th>Machine</th><th>Adresse IP</th></tr>
+          <tr><td>Attaquant</td><td>Kali Linux</td><td>192.168.50.108</td></tr>
+          <tr><td>Victime</td><td>Debian</td><td>192.168.50.227</td></tr>
+          <tr><td>Passerelle</td><td>Routeur Asus</td><td>192.168.50.1</td></tr>
+        </table>
+
+        <h2>Mise en œuvre</h2>
+        <ul>
+          <li>Activation du routage IP sur l'attaquant, pour qu'il relaie les paquets au lieu de couper la connexion de la victime.</li>
+          <li>Lancement de deux <code>arpspoof</code> en parallèle : un qui ment à la victime (« la passerelle, c'est moi »), un qui ment à la passerelle (« la victime, c'est moi »). L'attaquant est ainsi au milieu dans les deux sens.</li>
+          <li>Capture Wireshark avec le filtre <code>arp</code> pour observer les fausses réponses.</li>
+        </ul>
+        <pre class="code"># Sur l'attaquant (Kali)
+sysctl -w net.ipv4.ip_forward=1
+arpspoof -i eth0 -t 192.168.50.227 192.168.50.1   # empoisonne la victime
+arpspoof -i eth0 -t 192.168.50.1 192.168.50.227   # empoisonne la passerelle</pre>
+
+        <h2>Preuves de l'attaque</h2>
+        <ul>
+          <li><strong>Wireshark</strong> signale « duplicate use of 192.168.50.1 » : deux adresses MAC différentes prétendent être la passerelle.</li>
+          <li><strong>TTL</strong> : le même paquet apparaît deux fois, avec un TTL de 64 puis 63. L'attaquant l'a bien relayé.</li>
+          <li><strong>traceroute</strong> depuis la victime montre 2 sauts (l'attaquant, puis la passerelle) au lieu d'un seul.</li>
+          <li><strong>HTTP en clair</strong> : un <code>wget http://www.example.com</code> lancé par la victime est capturé et lisible sur l'attaquant.</li>
+          <li><strong>Après l'arrêt</strong>, les tables ARP redeviennent normales, le traceroute ne montre plus l'attaquant et le trafic HTTP n'est plus intercepté.</li>
+        </ul>
+        <!-- Remplace par une capture : <img src="../assets/arp-spoofing-wireshark.png" alt="Capture Wireshark de l'attaque"> -->
+        <div class="placeholder">Capture Wireshark : fausses réponses ARP et « duplicate use of 192.168.50.1 »</div>
+
+        <h2>Contre-mesures</h2>
+        <ul>
+          <li>Entrée ARP statique pour la passerelle sur les postes sensibles.</li>
+          <li>Détection avec un outil comme <code>arpwatch</code>.</li>
+          <li><strong>Dynamic ARP Inspection</strong> sur les commutateurs.</li>
+          <li>Surtout, chiffrer les échanges (HTTPS, VPN) : même interceptées, les données restent illisibles.</li>
+        </ul>
+
+        <div class="callout">
+          <p><strong>Ce que j'ai appris</strong></p>
+          <p>Un réseau local n'est pas un lieu sûr par défaut : ARP n'a aucune authentification. J'ai appris à prouver une attaque avec plusieurs indices concordants (Wireshark, TTL, traceroute) plutôt qu'avec un seul, et j'ai compris concrètement pourquoi le chiffrement de bout en bout est indispensable.</p>
+        </div>
+
+        <p><small>Travail réalisé dans un lab isolé de l'IUT, dans un cadre pédagogique.</small></p>
+      </article>
+    </main>
+
+    <footer id="footer">
+      <div class="container">
+        <p>© <span id="datee"></span> Mathéo Beauval</p>
+        <p class="credit">Modèle d'origine : <a href="https://github.com/CommunityPro/portfolio-html" target="_blank" rel="noopener">CommunityPro</a> (MIT)</p>
+      </div>
+    </footer>
+
+    <script src="../js/script.js"></script>
+  </body>
+</html>
